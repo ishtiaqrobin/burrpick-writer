@@ -1,0 +1,1602 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ==========================================================================
+   Ez Writer - shadcn/ui Design Tokens & Variables (Matching Amz_Tube_Pro)
+   ========================================================================== */
+
+:root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+    /* Light Theme (Crisp Clean White & Subtle Zinc Grays) */
+    --background: 0 0% 100%;             /* #ffffff */
+    --foreground: 240 10% 3.9%;          /* #09090b */
+
+    --card: 0 0% 100%;                   /* #ffffff */
+    --card-foreground: 240 10% 3.9%;     /* #09090b */
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+
+    --primary: 240 5.9% 10%;             /* #18181b */
+    --primary-foreground: 0 0% 98%;      /* #fafafa */
+
+    --secondary: 240 4.8% 95.9%;         /* #f4f4f5 */
+    --secondary-foreground: 240 5.9% 10%;
+
+    --muted: 240 4.8% 95.9%;             /* #f4f4f5 */
+    --muted-foreground: 240 3.8% 46.1%;  /* #71717a */
+
+    --accent: 240 4.8% 95.9%;            /* #f4f4f5 */
+    --accent-foreground: 240 5.9% 10%;
+
+    --destructive: 0 84.2% 60.2%;        /* #ef4444 */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 240 5.9% 90%;              /* #e4e4e7 */
+    --input: 240 5.9% 90%;               /* #e4e4e7 */
+    --ring: 240 5.9% 10%;                /* #18181b */
+
+    --radius: 0.6rem;                    /* 8px - Matching Amz_Tube_Pro */
+}
+
+.dark {
+    /* Exact Amz_Tube_Pro Signature Dark Color Scheme:
+       - Main Background: #393939 (0 0% 22.4%)
+       - Card Component: #1a1a1a (0 0% 10.2%)
+       - Buttons / Secondary: #616161 (0 0% 38%) */
+    --background: 0 0% 22.4%;             /* #393939 */
+    --foreground: 0 0% 98%;               /* #fafafa */
+
+    --card: 0 0% 10.2%;                   /* #1a1a1a */
+    --card-foreground: 0 0% 98%;          /* #fafafa */
+
+    --popover: 0 0% 10.2%;                /* #1a1a1a */
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 0 0% 98%;                  /* #fafafa */
+    --primary-foreground: 0 0% 10.2%;     /* #1a1a1a */
+
+    --secondary: 0 0% 38%;                /* #616161 */
+    --secondary-foreground: 0 0% 100%;    /* #ffffff */
+
+    --muted: 0 0% 15%;                    /* #262626 */
+    --muted-foreground: 0 0% 72%;         /* #b8b8b8 */
+
+    --accent: 0 0% 38%;                   /* #616161 */
+    --accent-foreground: 0 0% 100%;       /* #ffffff */
+
+    --destructive: 0 84.2% 60.2%;         /* #ef4444 */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 0 0% 18%;                   /* #2e2e2e */
+    --input: 0 0% 24%;                    /* #3d3d3d */
+    --ring: 0 0% 38%;                     /* #616161 */
+}
+
+/* ==========================================================================
+   Base Styles
+   ========================================================================== */
+
+* {
+    border-color: hsl(var(--border));
+    box-sizing: border-box;
+}
+
+html {
+    scrollbar-gutter: stable;
+    overflow-y: scroll;
+}
+
+body {
+    font-family: var(--font-sans);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    transition: background-color 0.2s ease, color 0.2s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+}
+
+/* Custom Slim Scrollbar (Matching Amz_Tube_Pro) */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: hsl(var(--muted-foreground) / 0.25);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
+
+/* ==========================================================================
+   shadcn/ui Component Utilities
+   ========================================================================== */
+
+/* Card Component */
+.shadcn-card {
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.shadcn-card-interactive {
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shadcn-card-interactive:hover {
+    border-color: hsl(var(--muted-foreground) / 0.4);
+    box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.08);
+}
+
+.dark .shadcn-card-interactive:hover {
+    box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* Header & Typography */
+.shadcn-heading {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: hsl(var(--foreground));
+}
+
+.shadcn-subheading {
+    font-size: 0.875rem;
+    color: hsl(var(--muted-foreground));
+}
+
+/* Button Component Styles */
+.shadcn-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--radius) - 4px);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    padding: 0.5rem 0.875rem;
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    user-select: none;
+    outline: none;
+    white-space: nowrap;
+}
+
+.shadcn-btn:focus-visible {
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
+}
+
+.shadcn-btn-primary {
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    border: 1px solid transparent;
+}
+
+.shadcn-btn-primary:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px -1px rgba(0, 0, 0, 0.15);
+}
+
+.shadcn-btn-outline {
+    background-color: transparent;
+    color: hsl(var(--foreground));
+    border: 1px solid hsl(var(--border));
+}
+
+.shadcn-btn-outline:hover:not(:disabled) {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+}
+
+.dark .shadcn-btn-outline {
+    border-color: #484848;
+    color: #fafafa;
+}
+
+.dark .shadcn-btn-outline:hover:not(:disabled) {
+    background-color: #616161;
+    border-color: #616161;
+    color: #ffffff;
+}
+
+.shadcn-btn-secondary {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    border: 1px solid transparent;
+}
+
+.shadcn-btn-secondary:hover:not(:disabled) {
+    opacity: 0.85;
+}
+
+.dark .shadcn-btn-secondary {
+    background-color: #616161 !important;
+    color: #ffffff !important;
+}
+
+.dark .shadcn-btn-secondary:hover:not(:disabled) {
+    background-color: #727272 !important;
+}
+
+.shadcn-btn-destructive,
+#stop-btn,
+#stopBtn,
+#stop-generation,
+.btn-stop-generation {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    width: 100%;
+    min-height: 2.5rem;
+    height: 2.5rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: 0.375rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    background-color: #ef4444 !important; /* red-500 */
+    color: #ffffff !important;
+    border: 1px solid transparent !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    text-decoration: none !important;
+}
+
+.shadcn-btn-destructive:hover:not(:disabled),
+#stop-btn:hover:not(:disabled),
+#stopBtn:hover:not(:disabled),
+#stop-generation:hover:not(:disabled),
+.btn-stop-generation:hover:not(:disabled) {
+    background-color: #dc2626 !important; /* red-600 */
+    color: #ffffff !important;
+    box-shadow: 0 2px 4px 0 rgba(239, 68, 68, 0.25) !important;
+}
+
+.shadcn-btn-destructive:active:not(:disabled),
+#stop-btn:active:not(:disabled),
+#stopBtn:active:not(:disabled),
+#stop-generation:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* Clear History Button in history.html (Specific 36px height) */
+#clearHistoryBtn,
+#confirmClearHistoryBtn,
+button[onclick="openClearHistoryModal()"] {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    width: auto !important;
+}
+
+/* Delete Wp Site Button in settings.html (Specific 36px height) */
+#deleteWpSiteBtn,
+#confirmDeleteWpSiteBtn,
+button[onclick="openDeleteWpSiteModal()"] {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    width: auto !important;
+}
+
+.shadcn-btn:disabled,
+#stop-btn:disabled,
+#stopBtn:disabled,
+#stop-generation:disabled,
+#start-btn:disabled,
+#startBtn:disabled,
+#start-generation:disabled {
+    opacity: 0.6 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+}
+
+/* Explicit visibility enforcement for start and stop buttons */
+#stop-btn.hidden,
+#stopBtn.hidden,
+#stop-generation.hidden,
+#start-btn.hidden,
+#startBtn.hidden,
+#start-generation.hidden {
+    display: none !important;
+}
+
+#stop-btn[style*="display: none"],
+#stopBtn[style*="display: none"],
+#stop-generation[style*="display: none"],
+#start-btn[style*="display: none"],
+#startBtn[style*="display: none"],
+#start-generation[style*="display: none"] {
+    display: none !important;
+}
+
+#stop-btn:not([style*="display: none"]):not(.hidden),
+#stopBtn:not([style*="display: none"]):not(.hidden),
+#stop-generation:not([style*="display: none"]):not(.hidden),
+#start-btn:not([style*="display: none"]):not(.hidden),
+#startBtn:not([style*="display: none"]):not(.hidden),
+#start-generation:not([style*="display: none"]):not(.hidden) {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Badge System */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1rem;
+    letter-spacing: 0.025em;
+    transition: all 0.15s ease;
+}
+
+.badge-ok {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.badge-error {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.badge-secondary {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
+    border: 1px solid hsl(var(--border));
+}
+
+/* ==========================================================================
+   Form Controls (Inputs, Textareas, Selects) - Matching Amz_Tube_Pro
+   ========================================================================== */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="url"],
+input[type="date"],
+input[type="time"],
+textarea {
+    background-color: hsl(var(--background)) !important;
+    border: 1px solid hsl(var(--input)) !important;
+    color: hsl(var(--foreground)) !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    font-size: 0.75rem !important;
+    padding: 0.5rem 0.75rem;
+    outline: none !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="url"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+textarea:focus {
+    outline: none !important;
+    border-color: hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 0.1px hsl(var(--ring)), 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="password"],
+.dark input[type="number"],
+.dark input[type="url"],
+.dark input[type="date"],
+.dark input[type="time"],
+.dark textarea {
+    background-color: #141414 !important;
+    border-color: #2e2e2e !important;
+    color: #fafafa !important;
+}
+
+.dark input[type="text"]:focus,
+.dark input[type="email"]:focus,
+.dark input[type="password"]:focus,
+.dark input[type="number"]:focus,
+.dark input[type="url"]:focus,
+.dark input[type="date"]:focus,
+.dark input[type="time"]:focus,
+.dark textarea:focus {
+    border-color: #616161 !important;
+    box-shadow: 0 0 0 1px #616161 !important;
+}
+
+/* Fallback & Native Select Styling - Matching Amz_Tube_Pro (shadcn/ui Select) */
+select,
+.form-select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 2.25rem !important; /* Exact 36px (h-9) */
+    min-height: 2.25rem !important;
+    max-height: 2.25rem !important;
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid hsl(var(--input)) !important;
+    padding: 0 2.25rem 0 0.75rem !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    outline: none !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    line-height: 2.25rem !important;
+    cursor: pointer !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.75rem center !important;
+    background-size: 14px 14px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+}
+
+select:hover,
+.form-select:hover {
+    border-color: hsl(var(--muted-foreground) / 0.5) !important;
+}
+
+select:focus,
+.form-select:focus {
+    outline: none !important;
+    border-color: hsl(var(--ring)) !important;
+    box-shadow: 0 0 0 1px hsl(var(--ring)), 0 1px 2px 0 rgba(0, 0, 0, 0.04) !important;
+}
+
+select:disabled,
+.form-select:disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    background-color: hsl(var(--muted)) !important;
+}
+
+select option {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--card-foreground)) !important;
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+}
+
+.dark select,
+.dark .form-select {
+    background-color: #141414 !important;
+    border-color: #2e2e2e !important;
+    color: #fafafa !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+}
+
+.dark select:hover,
+.dark .form-select:hover {
+    border-color: #484848 !important;
+}
+
+.dark select:focus,
+.dark .form-select:focus {
+    border-color: #616161 !important;
+    box-shadow: 0 0 0 1px #616161 !important;
+}
+
+.dark select:disabled,
+.dark .form-select:disabled {
+    background-color: #1a1a1a !important;
+    border-color: #2e2e2e !important;
+}
+
+.dark select option {
+    background-color: #1a1a1a !important;
+    color: #fafafa !important;
+}
+
+/* ==========================================================================
+   Global shadcn/ui Custom Select Components
+   ========================================================================== */
+.shadcn-custom-select-wrapper {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    z-index: 20;
+}
+
+.shadcn-custom-select-wrapper.open {
+    z-index: 60;
+}
+
+.shadcn-custom-select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 2.25rem; /* h-9 */
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid hsl(var(--input));
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    outline: none;
+}
+
+.shadcn-custom-select-trigger:hover {
+    border-color: hsl(var(--muted-foreground) / 0.5);
+    background-color: hsl(var(--accent) / 0.25);
+}
+
+.shadcn-custom-select-trigger:focus,
+.shadcn-custom-select-wrapper.open .shadcn-custom-select-trigger {
+    border-color: hsl(var(--ring));
+    box-shadow: 0 0 0 1px hsl(var(--ring)), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.shadcn-custom-select-trigger .chevron-icon {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease;
+    color: hsl(var(--muted-foreground));
+    flex-shrink: 0;
+}
+
+.shadcn-custom-select-wrapper.open .shadcn-custom-select-trigger .chevron-icon {
+    transform: rotate(180deg);
+}
+
+.shadcn-custom-select-content {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 100%;
+    background-color: hsl(var(--card));
+    color: hsl(var(--card-foreground));
+    border: 1px solid hsl(var(--border));
+    border-radius: calc(var(--radius) - 2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px) scale(0.98);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+    overflow: hidden;
+    z-index: 70;
+}
+
+.dark .shadcn-custom-select-content {
+    background-color: hsl(var(--card));
+    border-color: hsl(var(--border));
+    box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.6), 0 8px 12px -6px rgba(0, 0, 0, 0.5);
+}
+
+.shadcn-custom-select-wrapper.open .shadcn-custom-select-content {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.shadcn-custom-select-search {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid hsl(var(--border));
+    background-color: hsl(var(--background) / 0.5);
+    gap: 0.5rem;
+}
+
+.shadcn-custom-select-search input {
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-size: 0.75rem !important;
+    color: hsl(var(--foreground)) !important;
+    width: 100% !important;
+    height: 1.25rem !important;
+}
+
+.shadcn-custom-select-search input::placeholder {
+    color: hsl(var(--muted-foreground)) !important;
+}
+
+.shadcn-custom-select-items {
+    max-height: 14rem;
+    overflow-y: auto;
+    padding: 0.25rem;
+}
+
+.shadcn-custom-select-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: calc(var(--radius) - 4px);
+    color: hsl(var(--foreground));
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.shadcn-custom-select-item:hover {
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
+}
+
+.shadcn-custom-select-item.selected {
+    background-color: hsl(var(--accent) / 0.5);
+    font-weight: 600;
+}
+
+.shadcn-custom-select-item .check-icon {
+    opacity: 0;
+    color: hsl(var(--foreground));
+    transition: opacity 0.1s ease;
+}
+
+.shadcn-custom-select-item.selected .check-icon {
+    opacity: 1;
+}
+
+.shadcn-custom-select-empty {
+    padding: 0.85rem;
+    text-align: center;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+}
+
+.dark .shadcn-custom-select-trigger {
+    background-color: #141414 !important;
+    border-color: #2e2e2e !important;
+    color: #fafafa !important;
+}
+
+.dark .shadcn-custom-select-trigger:hover {
+    border-color: #616161 !important;
+    background-color: #242424 !important;
+}
+
+.dark .shadcn-custom-select-wrapper.open .shadcn-custom-select-trigger,
+.dark .shadcn-custom-select-trigger:focus {
+    border-color: #616161 !important;
+    box-shadow: 0 0 0 1px #616161 !important;
+}
+
+.dark .shadcn-custom-select-content {
+    background-color: #1a1a1a !important;
+    border-color: #2b2b2b !important;
+}
+
+.dark .shadcn-custom-select-search {
+    border-bottom-color: #2b2b2b !important;
+    background-color: #141414 !important;
+}
+
+.dark .shadcn-custom-select-item {
+    color: #fafafa !important;
+}
+
+.dark .shadcn-custom-select-item:hover {
+    background-color: #383838 !important;
+    color: #ffffff !important;
+}
+
+.dark .shadcn-custom-select-item.selected {
+    background-color: #2e2e2e !important;
+    color: #ffffff !important;
+}
+
+.shadcn-custom-select-item .font-mono,
+.shadcn-custom-select-trigger .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+}
+
+/* Date / Time Input Picker in Dark Mode */
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   Modern Toggle Switch (shadcn/ui Switch) - Matching Amz_Tube_Pro
+   ========================================================================== */
+.switch {
+    position: relative;
+    display: inline-flex;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: hsl(var(--input));
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: hsl(var(--background));
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+input:checked + .slider {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+}
+
+input:checked + .slider:before {
+    transform: translateX(16px);
+    background-color: hsl(var(--primary-foreground));
+}
+
+.dark .switch .slider {
+    background-color: #484848 !important;
+    border-color: #383838 !important;
+}
+
+.dark .switch .slider:before {
+    background-color: #fafafa !important;
+}
+
+.dark .switch input:checked + .slider {
+    background-color: #616161 !important;
+    border-color: #616161 !important;
+}
+
+.dark .switch input:checked + .slider:before {
+    background-color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Tabs Navigation Container (shadcn/ui TabsList) - Matching Amz_Tube_Pro
+   ========================================================================== */
+.tab-nav-container {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem;
+    background-color: hsl(var(--muted));
+    border-radius: var(--radius);
+    border: 1px solid hsl(var(--border) / 0.6);
+    gap: 0.25rem;
+}
+
+.tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 500 !important;
+    border-radius: calc(var(--radius) - 2px);
+    color: hsl(var(--muted-foreground));
+    background: transparent;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tab-btn svg,
+.tab-btn i {
+    width: 1rem;
+    height: 1rem;
+    min-width: 1rem;
+    flex-shrink: 0;
+}
+
+.tab-btn:hover {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background) / 0.5);
+}
+
+.tab-btn.active {
+    background-color: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border-color: hsl(var(--border) / 0.8) !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    font-weight: 500 !important;
+}
+
+/* Tab Pane smooth appearance without reflow */
+.tab-pane {
+    animation: tabFadeIn 0.15s ease-out;
+}
+
+@keyframes tabFadeIn {
+    from {
+        opacity: 0.95;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* ==========================================================================
+   API Provider Toggle Segmented Control (Settings Page)
+   ========================================================================== */
+.api-toggle {
+    height: 36px;
+    transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--muted-foreground));
+    border-radius: calc(var(--radius) - 2px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.api-toggle:hover {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--accent));
+}
+
+.api-toggle.active {
+    background-color: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border-color: hsl(var(--primary)) !important;
+    font-weight: 600;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+}
+
+.dark .api-toggle {
+    background-color: #242424;
+    border-color: #333333;
+    color: #b8b8b8;
+}
+
+.dark .api-toggle:hover {
+    background-color: #333333;
+    color: #ffffff;
+}
+
+.dark .api-toggle.active {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+    border-color: #fafafa !important;
+}
+
+.api-section {
+    animation: fadeInSlide 0.2s ease-out;
+}
+
+@keyframes fadeInSlide {
+    from {
+        opacity: 0.9;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================================================
+   Legacy Template Overrides & Graceful Fallbacks
+   ========================================================================== */
+
+/* Overriding old purple/slate background wrapper */
+.from-slate-900,
+.via-purple-900,
+.via-indigo-900,
+.to-slate-900,
+div.min-h-screen.bg-gradient-to-br,
+div.py-8.bg-gradient-to-br {
+    background: transparent !important;
+}
+
+/* Overriding old transparent card wrappers to match shadcn-card */
+.bg-white\/5,
+.bg-slate-800 {
+    background-color: hsl(var(--card)) !important;
+    border-color: hsl(var(--border)) !important;
+    color: hsl(var(--card-foreground)) !important;
+}
+
+.dark .bg-white\/5,
+.dark .bg-slate-800 {
+    background-color: #1a1a1a !important;
+    border-color: #2e2e2e !important;
+    color: #fafafa !important;
+}
+
+.border-white\/10 {
+    border-color: hsl(var(--border)) !important;
+}
+
+.text-white {
+    color: hsl(var(--foreground)) !important;
+}
+
+.text-gray-400,
+.text-gray-500 {
+    color: hsl(var(--muted-foreground)) !important;
+}
+
+/* Real-time Activity Log Terminal Window (Matching Amz_Tube_Pro Signature Styling) */
+#log-output,
+#logArea,
+#log-container,
+#logs {
+    background-color: #18181a !important;
+    color: #d8d8de !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 0.75rem !important;
+    line-height: 1.5 !important;
+}
+
+.dark #log-output,
+.dark #logArea,
+.dark #log-container,
+.dark #logs {
+    background-color: #141414 !important;
+    color: #e4e4e7 !important;
+}
+
+/* Ensure log entries inside terminal maintain high-contrast styling in both Light & Dark modes */
+#log-output div,
+#logArea div,
+#log-container div,
+#logs div {
+    color: #d8d8de;
+}
+
+.dark #log-output div,
+.dark #logArea div,
+.dark #log-container div,
+.dark #logs div {
+    color: #e4e4e7;
+}
+
+#log-output .text-gray-300,
+#logArea .text-gray-300,
+#log-container .text-gray-300,
+#logs .text-gray-300 {
+    color: #d8d8de !important;
+}
+
+#log-output .text-gray-400,
+#logArea .text-gray-400,
+#log-container .text-gray-400,
+#logs .text-gray-400,
+#log-output .text-gray-500,
+#logArea .text-gray-500,
+#log-container .text-gray-500,
+#logs .text-gray-500 {
+    color: #a1a1aa !important;
+}
+
+#log-output .text-green-400,
+#logArea .text-green-400,
+#log-container .text-green-400,
+#logs .text-green-400 {
+    color: #4ade80 !important;
+}
+
+#log-output .text-red-400,
+#logArea .text-red-400,
+#log-container .text-red-400,
+#logs .text-red-400 {
+    color: #f87171 !important;
+}
+
+#log-output .text-yellow-400,
+#logArea .text-yellow-400,
+#log-container .text-yellow-400,
+#logs .text-yellow-400 {
+    color: #facc15 !important;
+}
+
+#log-output .text-blue-400,
+#logArea .text-blue-400,
+#log-container .text-blue-400,
+#logs .text-blue-400 {
+    color: #60a5fa !important;
+}
+
+/* Generator Start / Stop Action Buttons */
+#start-btn,
+button[onclick="startGeneration()"] {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border: 1px solid hsl(var(--primary)) !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+#start-btn:hover,
+button[onclick="startGeneration()"]:hover {
+    opacity: 0.9 !important;
+    transform: translateY(-1px) !important;
+}
+
+.dark #start-btn,
+#start-btn,
+button[onclick="startGeneration()"] {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border: 1px solid transparent !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    height: 2.5rem !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.15s ease !important;
+}
+
+#start-btn:hover:not(:disabled),
+button[onclick="startGeneration()"]:hover:not(:disabled) {
+    opacity: 0.9 !important;
+    transform: translateY(-1px) !important;
+}
+
+.dark #start-btn,
+.dark button[onclick="startGeneration()"] {
+    background: #fafafa !important;
+    color: #121212 !important;
+    border-color: #fafafa !important;
+}
+
+.dark #start-btn:hover:not(:disabled),
+.dark button[onclick="startGeneration()"]:hover:not(:disabled) {
+    background: #ffffff !important;
+}
+
+#stop-btn,
+button[onclick="stopGeneration()"] {
+    background: hsl(var(--destructive)) !important;
+    color: hsl(var(--destructive-foreground)) !important;
+    border: 1px solid hsl(var(--destructive)) !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    height: 2.5rem !important;
+    transition: all 0.15s ease !important;
+}
+
+#stop-btn:hover:not(:disabled),
+button[onclick="stopGeneration()"]:hover:not(:disabled) {
+    opacity: 0.9 !important;
+}
+
+/* Progress Bar Track & Indicator (Matching Amz_Tube_Pro) */
+.terminal-progress-track,
+.bg-muted\/60 {
+    background-color: #e4e4e7 !important; /* Clearly defined zinc track in light mode */
+}
+
+.dark .terminal-progress-track,
+.dark .bg-muted\/60 {
+    background-color: rgba(255, 255, 255, 0.12) !important; /* Clean contrasting track in dark mode */
+}
+
+#progress-bar,
+#progressBar {
+    background: #2563eb !important; /* Premium electric blue in light mode */
+    height: 100% !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    overflow: hidden !important;
+    transition: width 0.3s ease !important;
+}
+
+.dark #progress-bar,
+.dark #progressBar {
+    background: #3b82f6 !important; /* Luminous cyan-blue in dark mode */
+}
+
+/* Product Count & Keyword Method Toggle Buttons */
+.product-count-checkbox:checked + .checkbox-label,
+.checkbox-label.bg-blue-600,
+label[for="manualKeywords"].bg-blue-600,
+label[for="fileKeywords"].bg-blue-600,
+label[for="manualProducts"].bg-yellow-600,
+label[for="fileProducts"].bg-yellow-600,
+label[for="manualAsins"].bg-green-600,
+label[for="fileAsins"].bg-green-600,
+label[for="manualTopics"].bg-orange-600,
+label[for="fileTopics"].bg-orange-600 {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+    border-color: hsl(var(--primary)) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+.dark .product-count-checkbox:checked + .checkbox-label,
+.dark .checkbox-label.bg-blue-600,
+.dark label[for="manualKeywords"].bg-blue-600,
+.dark label[for="fileKeywords"].bg-blue-600,
+.dark label[for="manualProducts"].bg-yellow-600,
+.dark label[for="fileProducts"].bg-yellow-600,
+.dark label[for="manualAsins"].bg-green-600,
+.dark label[for="fileAsins"].bg-green-600,
+.dark label[for="manualTopics"].bg-orange-600,
+.dark label[for="fileTopics"].bg-orange-600 {
+    background: #fafafa !important;
+    color: #09090b !important;
+    border-color: #fafafa !important;
+}
+
+.checkbox-label.bg-white\/5,
+label[for="manualKeywords"].bg-white\/5,
+label[for="fileKeywords"].bg-white\/5,
+label[for="manualProducts"].bg-white\/5,
+label[for="fileProducts"].bg-white\/5 {
+    background: hsl(var(--muted)) !important;
+    color: hsl(var(--muted-foreground)) !important;
+    border-color: hsl(var(--border)) !important;
+}
+
+.dark .checkbox-label.bg-white\/5,
+.dark label[for="manualKeywords"].bg-white\/5,
+.dark label[for="fileKeywords"].bg-white\/5,
+.dark label[for="manualProducts"].bg-white\/5,
+.dark label[for="fileProducts"].bg-white\/5 {
+    background: #181818 !important;
+    color: #a1a1aa !important;
+    border-color: #27272a !important;
+}
+
+.checkbox-label {
+    height: 2.25rem !important; /* 36px */
+    font-size: 0.75rem !important; /* 12px */
+    border-radius: calc(var(--radius) - 2px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+label[for="manualKeywords"],
+label[for="fileKeywords"],
+label[for="manualProducts"],
+label[for="fileProducts"] {
+    height: 2.25rem !important; /* 36px */
+    font-size: 0.75rem !important;
+    padding: 0 0.75rem !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.375rem !important;
+}
+
+/* Standard Shadcn Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-flex;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: hsl(var(--input));
+    transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    border-radius: 9999px;
+    border: 1px solid hsl(var(--border));
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: hsl(var(--background));
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+input:checked + .slider {
+    background-color: hsl(var(--primary));
+    border-color: hsl(var(--primary));
+}
+
+input:checked + .slider:before {
+    transform: translateX(16px);
+    background-color: hsl(var(--primary-foreground));
+}
+
+.dark input:checked + .slider {
+    background-color: #3b82f6;
+    border-color: #3b82f6;
+}
+
+.dark input:checked + .slider:before {
+    background-color: #ffffff;
+}
+
+.shadcn-switch {
+    width: 2.25rem !important; /* 36px */
+    height: 1.25rem !important; /* 20px */
+    background-color: hsl(var(--muted)) !important;
+    border: 1px solid hsl(var(--input)) !important;
+    border-radius: 9999px !important;
+    position: relative !important;
+    display: inline-block !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+.shadcn-switch::after {
+    content: '' !important;
+    position: absolute !important;
+    top: 2px !important;
+    left: 2px !important;
+    width: 0.875rem !important; /* 14px */
+    height: 0.875rem !important;
+    background-color: hsl(var(--foreground)) !important;
+    border-radius: 9999px !important;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;
+}
+
+input:checked + .shadcn-switch {
+    background-color: hsl(var(--primary)) !important;
+    border-color: hsl(var(--primary)) !important;
+}
+
+.dark input:checked + .shadcn-switch {
+    background-color: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+}
+
+input:checked + .shadcn-switch::after {
+    transform: translateX(1rem) !important;
+    background-color: #ffffff !important;
+}
+
+
+/* Settings Partner Tags and WordPress Sites Cards */
+#partner-tags-list > div,
+#wp-sites-list > div {
+    background: hsl(var(--card)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    color: hsl(var(--card-foreground)) !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    transition: all 0.2s ease !important;
+}
+
+#partner-tags-list > div:hover,
+#wp-sites-list > div:hover {
+    border-color: hsl(var(--muted-foreground) / 0.5) !important;
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.08) !important;
+}
+
+.dark #partner-tags-list > div,
+.dark #wp-sites-list > div {
+    background: #1e1e1e !important;
+    border-color: #2e2e2e !important;
+}
+
+.dark #partner-tags-list > div:hover,
+.dark #wp-sites-list > div:hover {
+    border-color: #484848 !important;
+    background: #242424 !important;
+}
+
+/* Floating Alerts / Notifications */
+.alert {
+    border-radius: var(--radius) !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+}
+
+.alert-success {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: 1px solid #10b981 !important;
+    box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.15) !important;
+}
+
+.dark .alert-success {
+    background-color: #1a1a1a !important;
+    color: #fafafa !important;
+    border-color: #10b981 !important;
+}
+
+/* ==========================================================================
+   Top to Up (Scroll to Top) Floating Button
+   ========================================================================== */
+#scrollToTopBtn {
+    transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.15s ease, box-shadow 0.25s ease;
+}
+
+#scrollToTopBtn:hover {
+    box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.25), 0 6px 12px -3px rgba(0, 0, 0, 0.15);
+}
+
+.dark #scrollToTopBtn {
+    background-color: #fafafa !important;
+    color: #09090b !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark #scrollToTopBtn:hover {
+    background-color: #ffffff !important;
+    box-shadow: 0 10px 25px -4px rgba(255, 255, 255, 0.15), 0 6px 14px -3px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* Navbar Scrolled Blur Effect */
+.navbar-scrolled {
+    background-color: hsl(var(--background) / 0.85) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom-color: hsl(var(--border)) !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* ==========================================================================
+   shadcn/ui Segmented Method Toggle Tabs (Manual Entry / Upload File)
+   Fixed height, rock-solid, zero-jitter & unified colors across all themes
+   ========================================================================== */
+.method-toggle-container,
+div:has(> input[type="radio"][name="keywordMethod"]),
+div:has(> input[type="radio"][name="inputMethod"]),
+div:has(> input[type="radio"][name="asinMethod"]) {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    height: 2.375rem !important; /* 38px exact fixed height container */
+    min-height: 2.375rem !important;
+    max-height: 2.375rem !important;
+    padding: 3px !important;
+    background-color: hsl(var(--muted)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    border-radius: var(--radius) !important;
+    gap: 4px !important;
+    box-sizing: border-box !important;
+}
+
+/* Method Toggle Tab Labels */
+input[type="radio"][name="keywordMethod"] + label,
+input[type="radio"][name="inputMethod"] + label,
+input[type="radio"][name="asinMethod"] + label,
+label[for="manualKeywords"], label[for="fileKeywords"],
+label[for="manualAsins"], label[for="fileAsins"],
+label[for="manualTopics"], label[for="fileTopics"],
+label[for="manualProducts"], label[for="fileProducts"],
+.method-tab-trigger {
+    flex: 1 1 0% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.375rem !important;
+    height: 2rem !important; /* Exactly 32px fixed height - NEVER JITTERS */
+    min-height: 2rem !important;
+    max-height: 2rem !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    border-radius: calc(var(--radius) - 2px) !important;
+    border: 1px solid transparent !important; /* Balanced 1px border on all states */
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    user-select: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+/* Inactive Tab State */
+input[type="radio"][name="keywordMethod"]:not(:checked) + label,
+input[type="radio"][name="inputMethod"]:not(:checked) + label,
+input[type="radio"][name="asinMethod"]:not(:checked) + label,
+input[type="radio"]:not(:checked) + label[for="manualKeywords"],
+input[type="radio"]:not(:checked) + label[for="fileKeywords"],
+input[type="radio"]:not(:checked) + label[for="manualAsins"],
+input[type="radio"]:not(:checked) + label[for="fileAsins"],
+input[type="radio"]:not(:checked) + label[for="manualTopics"],
+input[type="radio"]:not(:checked) + label[for="fileTopics"],
+input[type="radio"]:not(:checked) + label[for="manualProducts"],
+input[type="radio"]:not(:checked) + label[for="fileProducts"],
+.method-tab-trigger:not(.active),
+label.method-tab-inactive {
+    background-color: transparent !important;
+    color: hsl(var(--muted-foreground)) !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    font-weight: 500 !important;
+}
+
+input[type="radio"]:not(:checked) + label:hover,
+label.method-tab-inactive:hover,
+.method-tab-trigger:not(.active):hover {
+    color: hsl(var(--foreground)) !important;
+    background-color: hsl(var(--card) / 0.5) !important;
+}
+
+/* Active Tab State (shadcn TabsTrigger active) */
+input[type="radio"][name="keywordMethod"]:checked + label,
+input[type="radio"][name="inputMethod"]:checked + label,
+input[type="radio"][name="asinMethod"]:checked + label,
+input[type="radio"]:checked + label[for="manualKeywords"],
+input[type="radio"]:checked + label[for="fileKeywords"],
+input[type="radio"]:checked + label[for="manualAsins"],
+input[type="radio"]:checked + label[for="fileAsins"],
+input[type="radio"]:checked + label[for="manualTopics"],
+input[type="radio"]:checked + label[for="fileTopics"],
+input[type="radio"]:checked + label[for="manualProducts"],
+input[type="radio"]:checked + label[for="fileProducts"],
+.method-tab-trigger.active,
+label.method-tab-active {
+    background-color: hsl(var(--card)) !important;
+    color: hsl(var(--foreground)) !important;
+    border-color: hsl(var(--border) / 0.8) !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08) !important;
+    font-weight: 600 !important;
+}
+
+.dark input[type="radio"][name="keywordMethod"]:checked + label,
+.dark input[type="radio"][name="inputMethod"]:checked + label,
+.dark input[type="radio"][name="asinMethod"]:checked + label,
+.dark input[type="radio"]:checked + label[for="manualKeywords"],
+.dark input[type="radio"]:checked + label[for="fileKeywords"],
+.dark input[type="radio"]:checked + label[for="manualAsins"],
+.dark input[type="radio"]:checked + label[for="fileAsins"],
+.dark input[type="radio"]:checked + label[for="manualTopics"],
+.dark input[type="radio"]:checked + label[for="fileTopics"],
+.dark input[type="radio"]:checked + label[for="manualProducts"],
+.dark input[type="radio"]:checked + label[for="fileProducts"],
+.dark .method-tab-trigger.active,
+.dark label.method-tab-active {
+    background-color: #242424 !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Steady Content Panes (Prevents layout jump / height collapsing when toggling tabs) */
+#manual-keywords-section,
+#file-keywords-section,
+#manual-asins-section,
+#file-asins-section,
+#manual-input,
+#file-input,
+#manual-topics-section,
+#file-topics-section {
+    min-height: 14.5rem; /* ~232px - balanced height ensuring zero jumping */
+    box-sizing: border-box;
+}
+
+/* ==========================================================================
+   Real-time Activity Log (shadcn Terminal Window) - Matching Amz_Tube_Pro
+   ========================================================================== */
+.shadcn-terminal {
+    background-color: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    color: hsl(var(--card-foreground));
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.shadcn-terminal-header {
+    background-color: hsl(var(--muted) / 0.6);
+    border-bottom: 1px solid hsl(var(--border));
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dark .shadcn-terminal {
+    background-color: #141414;
+    border: 1px solid #2b2b2b;
+    border-radius: var(--radius);
+    color: #e4e4e7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.dark .shadcn-terminal-header {
+    background-color: #1a1a1a;
+    border-bottom: 1px solid #2b2b2b;
+    padding: 0.5rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Slim Terminal Progress Bar Guard (Prevents accidental text content overflow inside slim bar) */
+#progress-bar,
+#progressBar {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    overflow: hidden !important;
+}
+
+
+

@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}Product Roundup by ASIN - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-8 bg-background text-foreground">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <!-- Page Header -->
+        <div class="shadcn-card p-4 sm:p-5 relative overflow-hidden border border-border shadow-xs bg-gradient-to-r from-card via-card to-primary/5">
+            <!-- Top Row: Icon, Title, Mode & Feature Pills -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="h-11 w-11 rounded-xl bg-muted text-primary border border-border flex items-center justify-center shadow-xs shrink-0">
+                        <i data-lucide="barcode" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                                Product Roundup by ASIN
+                            </h1>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-muted text-primary border border-border">
+                                <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                                ASIN Mode
+                            </span>
+                        </div>
+                        <p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">Generate product comparisons targeting explicit Amazon ASIN pairs or lists</p>
+                    </div>
+                </div>
+
+                <!-- Feature Capability Pills -->
+                <div class="flex items-center gap-2 flex-wrap self-start lg:self-center">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="barcode" class="w-3 h-3 text-amber-500"></i>
+                        <span>Direct ASIN Fetch</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="table" class="w-3 h-3 text-emerald-500"></i>
+                        <span>Spec Comparison</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="link-2" class="w-3 h-3 text-blue-500"></i>
+                        <span>Live Affiliate Links</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Bottom Row: 4-Column Live Environment & Metadata Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-3.5 mt-3.5 border-t border-border/60">
+                <!-- Item 1: Target Site -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">Target Site</span>
+                        <span class="text-xs font-semibold text-foreground truncate block mt-0.5" title="{{ active_site_name }}">{{ active_site_name }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 2: Amazon Tag -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">Amazon Tag</span>
+                        <span class="text-xs font-mono font-medium text-foreground truncate block mt-0.5" title="{{ amazon_tag }}">{{ amazon_tag }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 3: AI Provider -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-purple-500/10 text-purple-500 border border-purple-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">AI Provider</span>
+                        <span class="text-xs font-semibold capitalize text-foreground truncate block mt-0.5">{{ api_service }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 4: Account / Quota -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        {% if is_activated %}
+                        <div class="flex items-center justify-between text-[10px] text-muted-foreground leading-none">
+                            <span class="uppercase font-semibold tracking-wider truncate" title="{{ user_email }}">{{ user_email.split('@')[0] if user_email else 'Account' }}</span>
+                            <span>Exp: <strong class="text-foreground font-mono" id="user-expiry-date">{{ user_expiry }}</strong></span>
+                        </div>
+                        <div class="text-xs font-semibold text-foreground mt-0.5 truncate">
+                            Quota: <span id="user-used-count">{{ user_used }}</span>/<span id="user-quota-count">{{ user_quota }}</span>
+                        </div>
+                        {% else %}
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">License</span>
+                        <span class="text-xs font-semibold text-amber-500 block mt-0.5">Trial Mode</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Keywords & ASINs -->
+            <div class="space-y-6">
+                <!-- Keywords Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="barcode" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Keywords & ASINs</h2>
+                        </div>
+                    </div>
+
+                    <!-- Method Toggle -->
+                    <div>
+                        <label class="block text-xs font-semibold text-foreground mb-1.5">Add Data Method</label>
+                        <div class="inline-flex p-1 rounded-lg bg-muted border border-border w-full gap-1">
+                            <input type="radio" class="hidden" name="keywordMethod" id="manualKeywords" value="manual" checked>
+                            <label for="manualKeywords" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md cursor-pointer text-xs font-medium transition-all text-muted-foreground hover:text-foreground">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>Manual Entry</span>
+                            </label>
+                            <input type="radio" class="hidden" name="keywordMethod" id="fileKeywords" value="file">
+                            <label for="fileKeywords" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md cursor-pointer text-xs font-medium transition-all text-muted-foreground hover:text-foreground">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                                <span>Upload File</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Section -->
+                    <div id="manual-keywords-section" class="space-y-1.5">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-foreground">Data (one entry per line)</label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-accent cursor-pointer"
+                                    title="Copy all entries">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>Copy</span>
+                                </button>
+                                <button type="button" onclick="pasteTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-accent cursor-pointer"
+                                    title="Paste from clipboard">
+                                    <i data-lucide="clipboard-paste" class="w-3 h-3"></i>
+                                    <span>Paste</span>
+                                </button>
+                                <button type="button" onclick="clearTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-destructive/10 hover:border-destructive/30 cursor-pointer"
+                                    title="Clear entries">
+                                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                    <span>Clear</span>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="keywords" rows="12"
+                                  class="w-full p-3 text-xs font-mono"
+                                  placeholder="wireless headphones, B01AE2TG7G, B0CLNVCKTN, B0CS6FC3PG, Electronics&#10;best gaming mouse, B0CVVW4327, B0D944FWTJ, Gaming"></textarea>
+                        <p class="text-[11px] text-muted-foreground mt-1">Format: <code class="text-primary font-mono">Keyword, ASIN1, ASIN2, ..., Category (optional)</code></p>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="file-keywords-section" style="display: none;" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Upload Excel/CSV/Text File</label>
+                            <input type="file" id="keywords-file" accept=".xlsx,.xls,.csv,.txt"
+                                   class="w-full text-xs text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-primary-foreground hover:file:opacity-90 file:cursor-pointer">
+                            <p class="text-[11px] text-muted-foreground mt-1">
+                                <strong>Format:</strong> Column 1: Keyword | Column 2+: ASINs | Last Column: Category (optional)<br>
+                                Example: <code class="text-primary font-mono">wireless headphones, B01AE2TG7G, B0CLNVCKTN, Electronics</code>
+                            </p>
+                        </div>
+                        <div id="file-preview" class="hidden p-3.5 bg-muted/40 border border-border rounded-lg space-y-2.5">
+                            <div class="flex items-center gap-2 text-xs">
+                                <i data-lucide="file-check" class="w-4 h-4 text-emerald-500"></i>
+                                <strong class="text-foreground">File loaded:</strong> <span id="file-name" class="text-muted-foreground font-mono"></span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <i data-lucide="list" class="w-4 h-4 text-primary"></i>
+                                <strong class="text-foreground">Entries found:</strong> <span id="file-count" class="text-muted-foreground font-mono font-semibold">0</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-foreground mb-1">Loaded Data (editable)</label>
+                                <textarea id="file-keywords-text" rows="8"
+                                          class="w-full p-3 text-xs font-mono"
+                                          placeholder="Data will appear here..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default Category Card -->
+                <div class="shadcn-card p-5 space-y-3">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="folder" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Default Category</h2>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="text" id="default-category" value="Product Roundup"
+                               class="w-full h-9 px-3 text-xs"
+                               placeholder="Product Roundup">
+                        <p class="text-[11px] text-muted-foreground mt-1">Category automatically added to all generated articles</p>
+                    </div>
+                </div>
+
+                <!-- Article Options Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="sliders" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Article Options</h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Internal Linking Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="link-2" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Internal Linking</span>
+                                    <p class="text-[11px] text-muted-foreground">Automatically add links to existing articles</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="internal-linking-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Customer Reviews Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="message-square" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Customer Reviews</span>
+                                    <p class="text-[11px] text-muted-foreground">Include Amazon customer reviews in the article</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="show-reviews-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Publishing & Progress -->
+            <div class="space-y-6">
+                <!-- Year Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="calendar" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Article Year Settings</h2>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Article Year</label>
+                            <input type="text" id="article-year" value="2025" maxlength="4"
+                                   class="w-full h-9 px-3 text-xs"
+                                   placeholder="2025">
+                            <p class="text-[11px] text-muted-foreground mt-1">Year used in article titles (e.g., "for 2025")</p>
+                        </div>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
+                            <input type="checkbox" id="include-year-in-title" class="w-4 h-4 text-primary rounded border-input">
+                            <div>
+                                <span class="text-xs font-medium text-foreground block">Include Year in Title</span>
+                                <p class="text-[11px] text-muted-foreground">Add the year to AI-generated article titles</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
+                            <input type="checkbox" id="keyword-as-post-slug" class="w-4 h-4 text-primary rounded border-input">
+                            <div>
+                                <span class="text-xs font-medium text-foreground block">Keyword as Post Slug</span>
+                                <p class="text-[11px] text-muted-foreground">Use keyword directly as post slug (URL)</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Custom Prompt Card -->
+                <div class="shadcn-card p-5 space-y-3">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Custom Assistant Prompt</h2>
+                        </div>
+                        <button type="button" onclick="toggleCustomPrompt()" class="shadcn-btn shadcn-btn-outline h-7 px-2.5 text-xs gap-1.5">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            <span>Edit Prompt</span>
+                        </button>
+                    </div>
+                    <div id="custom-prompt-container" class="hidden space-y-2 pt-1">
+                        <textarea id="custom-prompt" rows="4" 
+                                  class="w-full p-3 text-xs font-mono"
+                                  placeholder="Enter custom instructions to refine the AI output for this generator..."></textarea>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="saveCustomPrompt()" class="shadcn-btn shadcn-btn-primary h-7 px-3 text-xs font-semibold">
+                                Save for Future Use
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground">Personalize how the AI writes your product roundups. These instructions are added to every request.</p>
+                </div>
+
+                <!-- Publishing Options Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="calendar-check" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Publishing Options</h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Post Status</label>
+                            <select id="post-status" class="w-full h-9 px-3 text-xs" data-shadcn="true">
+                                <option value="draft" data-icon="edit-3" data-color="text-amber-500" data-badge="Draft" data-badge-color="amber" data-sub="Save to WordPress without publishing">Draft</option>
+                                <option value="publish" data-icon="send" data-color="text-emerald-500" data-badge="Live" data-badge-color="emerald" data-sub="Publish immediately to your site">Publish Immediately</option>
+                                <option value="schedule" data-icon="calendar-check" data-color="text-blue-500" data-badge="Schedule" data-badge-color="blue" data-sub="Auto-schedule posts at specified intervals">Schedule Posts</option>
+                            </select>
+                        </div>
+
+                        <!-- Featured Image Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="image" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Show Featured Image in Post</span>
+                                    <p class="text-[11px] text-muted-foreground">Display the featured image at the beginning of the article</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="show-featured-image" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="schedule-options hidden space-y-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-semibold text-foreground mb-1.5">Posts Per Day</label>
+                                <input type="number" id="posts-per-day" value="2" min="1" max="24"
+                                       class="w-full h-9 px-3 text-xs">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-foreground mb-1.5">Start Date</label>
+                                    <input type="date" id="schedule-date"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-foreground mb-1.5">Start Time</label>
+                                    <input type="time" id="schedule-time" value="10:00"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Request Delay (seconds)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-muted-foreground mb-1">Min Delay</label>
+                                    <input type="number" id="delay-min" value="1.5" step="0.1" min="0.1"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-muted-foreground mb-1">Max Delay</label>
+                                    <input type="number" id="delay-max" value="3.0" step="0.1" min="0.1"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col gap-2">
+                            <button id="start-btn" onclick="startGeneration()"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-primary font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Start Generation</span>
+                            </button>
+                            <button id="stop-btn" onclick="stopGeneration()" style="display: none;"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-destructive font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                                <span>Stop Generation</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Activity Log (shadcn Terminal Window) -->
+        <div id="progress-card" class="progress-section shadcn-card overflow-hidden">
+            <!-- Terminal Header Bar -->
+            <div class="shadcn-terminal-header flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 mr-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
+                    </div>
+                    <span class="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                        Pipeline Execution Terminal
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="articleCountDisplay" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-muted text-foreground border border-border mr-1">
+                        0/0
+                    </span>
+                    <button type="button" onclick="copyLogs()"
+                        class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-accent cursor-pointer"
+                        title="Copy output logs">
+                        <i data-lucide="copy" class="w-3 h-3"></i>
+                        <span class="hidden sm:inline">Copy</span>
+                    </button>
+                    <button type="button" onclick="clearLogs()"
+                        class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-accent cursor-pointer"
+                        title="Clear terminal logs">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        <span class="hidden sm:inline">Clear</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar & Status Area -->
+            <div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                    Status: <span id="progress-text" class="text-foreground font-medium">Idle</span>
+                </div>
+                <span id="progress-percent" class="font-mono text-foreground font-semibold">0%</span>
+            </div>
+
+            <div class="w-full bg-muted/60 h-1">
+                <div id="progress-bar" class="bg-primary h-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <!-- Monospace Log Stream -->
+            <div id="log-output"
+                class="h-80 overflow-y-auto p-4 bg-[#18181a] font-mono text-xs text-[#d8d8de] leading-relaxed whitespace-pre-wrap selection:bg-accent selection:text-white">Waiting for start...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Schedule options visibility */
+.schedule-options.active {
+    display: block !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="{{ url_for('static', filename='js/product_roundup_by_asin.js') }}"></script>
+{% endblock %}

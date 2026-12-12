@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Product Roundup Article - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-8 bg-background text-foreground">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <!-- Page Header -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-border pb-6">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-foreground">
+                        Article Generator
+                    </h1>
+                    <p class="text-xs text-muted-foreground mt-0.5">Create AI-powered affiliate and informational articles with ease</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Keywords & Categories -->
+            <div class="space-y-6">
+                <!-- Keywords Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-list-task text-2xl text-blue-400"></i>
+                        <h2 class="text-xl font-bold text-white">Keywords & Categories</h2>
+                    </div>
+
+                    <!-- Method Toggle -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-3">Add Keywords Method</label>
+                        <div class="flex gap-3">
+                            <input type="radio" class="hidden" name="keywordMethod" id="manualKeywords" value="manual" checked>
+                            <label for="manualKeywords" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 bg-blue-600 text-white font-medium">
+                                <i class="bi bi-pencil-square"></i>
+                                Manual Entry
+                            </label>
+                            <input type="radio" class="hidden" name="keywordMethod" id="fileKeywords" value="file">
+                            <label for="fileKeywords" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 bg-white/5 hover:bg-white/10 text-gray-300 font-medium border border-white/10">
+                                <i class="bi bi-file-earmark-excel"></i>
+                                Upload File
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Section -->
+                    <div id="manual-keywords-section">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Keywords (one per line)</label>
+                        <textarea id="keywords" rows="8" 
+                                  class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent "
+                                  placeholder="wireless headphones for pc, Electronics&#10;best gaming mouse, Gaming&#10;portable bluetooth speaker, Audio"></textarea>
+                        <p class="text-xs text-gray-400 mt-2">Format: <code class="text-blue-400">keyword, Category</code> (category is optional)</p>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="file-keywords-section" style="display: none;">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Upload Excel/CSV File</label>
+                        <input type="file" id="keywords-file" accept=".xlsx,.xls,.csv"
+                               class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 file:cursor-pointer">
+                        <p class="text-xs text-gray-400 mt-2">
+                            <strong>Excel/CSV Format:</strong><br>
+                            Column 1: Keyword | Column 2: Category (optional)<br>
+                            Example: <code class="text-blue-400">wireless headphones, Electronics</code>
+                        </p>
+                        <div id="file-preview" class="hidden mt-4 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="bi bi-file-earmark-check text-blue-400"></i>
+                                <strong class="text-white">File loaded:</strong> <span id="file-name" class="text-gray-300"></span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <i class="bi bi-list-ul text-blue-400"></i>
+                                <strong class="text-white">Keywords found:</strong> <span id="file-count" class="text-gray-300">0</span>
+                            </div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Loaded Keywords (editable)</label>
+                            <textarea id="file-keywords-text" rows="8"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 "
+                                      placeholder="Keywords will appear here..."></textarea>
+                            <p class="text-xs text-gray-400 mt-2">You can edit these keywords before starting generation</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Count Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Products per Article</label>
+                    <p class="text-xs text-gray-400 mb-4">Select which product count options to enable (random selection per article)</p>
+                    <div class="grid grid-cols-5 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="3">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">3</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="4">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">4</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="5" checked>
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-blue-600 border border-blue-500 text-white font-medium checkbox-label">5</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="6">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">6</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="7">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">7</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="8">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">8</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="9">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">9</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="10" checked>
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-blue-600 border border-blue-500 text-white font-medium checkbox-label">10</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="12">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">12</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="15">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">15</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="20">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">20</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="25">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">25</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" class="hidden product-count-checkbox" value="30">
+                            <div class="flex items-center justify-center h-12 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-all duration-200 text-white font-medium checkbox-label">30</div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Word Count Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Article Word Count</label>
+                    <select id="word-count" class="w-full h-9 px-3 text-xs">
+                        <option value="500-800">500-800 words</option>
+                        <option value="800-1000">800-1000 words</option>
+                        <option value="1000-1200" selected>1000-1200 words</option>
+                        <option value="1000-1500">1000-1500 words</option>
+                        <option value="1200-1500">1200-1500 words</option>
+                        <option value="1500-1800">1500-1800 words</option>
+                        <option value="1500-2000">1500-2000 words</option>
+                        <option value="1800-2000">1800-2000 words</option>
+                        <option value="2000-2500">2000-2500 words</option>
+                        <option value="2500-3000">2500-3000 words</option>
+                        <option value="3000-3500">3000-3500 words</option>
+                        <option value="3500-4000">3500-4000 words</option>
+                    </select>
+                    <p class="text-xs text-gray-400 mt-2">Target length for AI-generated articles</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Publishing & Progress -->
+            <div class="space-y-6">
+                <!-- Publishing Options Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-calendar-check text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Publishing Options</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Post Status</label>
+                            <select id="post-status" class="w-full h-9 px-3 text-xs" data-shadcn="true">
+                                <option value="draft" data-icon="edit-3" data-color="text-amber-500" data-badge="Draft" data-badge-color="amber" data-sub="Save to WordPress without publishing">Draft</option>
+                                <option value="publish" data-icon="send" data-color="text-emerald-500" data-badge="Live" data-badge-color="emerald" data-sub="Publish immediately to your site">Publish Immediately</option>
+                                <option value="schedule" data-icon="calendar-check" data-color="text-blue-500" data-badge="Schedule" data-badge-color="blue" data-sub="Auto-schedule posts at specified intervals">Schedule Posts</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-options hidden space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Posts Per Day</label>
+                                <input type="number" id="posts-per-day" value="2" min="1" max="24"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                                <input type="date" id="schedule-date"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Start Time</label>
+                                <input type="time" id="schedule-time" value="10:00"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 flex flex-col gap-2">
+                            <button id="start-btn" onclick="startGeneration()"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-primary font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Start Generation</span>
+                            </button>
+                            <button id="stop-btn" onclick="stopGeneration()" style="display: none;"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-destructive font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all">
+                                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                                <span>Stop Generation</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Log Card -->
+                <div class="progress-section hidden bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-hourglass-split text-2xl text-blue-400"></i>
+                        <h2 class="text-xl font-bold text-white">Progress Log</h2>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="h-8 bg-slate-800 rounded-xl overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center text-white text-sm font-bold transition-all duration-300" style="width: 0%">
+                                0%
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="progress-text" class="text-center text-gray-300 mb-4">Preparing...</p>
+
+                    <!-- Log Output -->
+                    <div class="bg-slate-900/50 border border-white/10 rounded-xl p-4 max-h-96 overflow-y-auto">
+                        <div id="log-output" class="text-sm text-gray-400 space-y-1 font-mono"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Checkbox styling */
+.product-count-checkbox:checked + .checkbox-label {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-color: #3b82f6;
+}
+
+/* Keyword method radio styling */
+#manualKeywords:checked + label {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+#fileKeywords:checked + label {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+/* Schedule options visibility */
+.schedule-options.active {
+    display: block !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Product Roundup Article - Generator{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-magic"></i> Product Roundup Article Generator</h2>
+                    
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="bi bi-list-task"></i> Keywords & Categories</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Add Keywords Method</label>
+                                        <div class="keyword-method-toggle">
+                                            <input type="radio" class="btn-check" name="keywordMethod" id="manualKeywords" value="manual" checked autocomplete="off">
+                                            <label class="btn btn-toggle" for="manualKeywords">
+                                                <i class="bi bi-pencil-square"></i> Manual Entry
+                                            </label>
+                                            <input type="radio" class="btn-check" name="keywordMethod" id="fileKeywords" value="file" autocomplete="off">
+                                            <label class="btn btn-toggle" for="fileKeywords">
+                                                <i class="bi bi-file-earmark-excel"></i> Upload File
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="manual-keywords-section">
+                                        <div class="mb-3">
+                                            <label class="form-label">Keywords (one per line)</label>
+                                            <textarea class="form-control" id="keywords" rows="8" placeholder="wireless headphones for pc, Electronics&#10;best gaming mouse, Gaming&#10;portable bluetooth speaker, Audio"></textarea>
+                                            <small class="text-muted">Format: <code>keyword, Category</code> (category is optional)</small>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="file-keywords-section" style="display: none;">
+                                        <div class="mb-3">
+                                            <label class="form-label">Upload Excel/CSV File</label>
+                                            <input type="file" class="form-control" id="keywords-file" accept=".xlsx,.xls,.csv">
+                                            <small class="text-muted">
+                                                <strong>Excel/CSV Format:</strong><br>
+                                                Column 1: Keyword | Column 2: Category (optional)<br>
+                                                Example: <code>wireless headphones, Electronics</code>
+                                            </small>
+                                        </div>
+                                        <div class="alert alert-info" role="alert" id="file-preview" style="display: none;">
+                                            <strong><i class="bi bi-file-earmark-check"></i> File loaded:</strong> <span id="file-name"></span><br>
+                                            <strong><i class="bi bi-list-ul"></i> Keywords found:</strong> <span id="file-count">0</span>
+                                            <div class="mt-3">
+                                                <label class="form-label">Loaded Keywords (editable)</label>
+                                                <textarea class="form-control" id="file-keywords-text" rows="8" placeholder="Keywords will appear here..."></textarea>
+                                                <small class="text-muted">You can edit these keywords before starting generation</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label">Products per Article</label>
+                                        <small class="text-muted d-block mb-2">Select which product count options to enable (random selection per article)</small>
+                                        <div class="product-count-toggles">
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="3">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">3</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="4">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">4</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="5" checked>
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">5</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="6">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">6</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="7">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">7</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="8">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">8</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="9">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">9</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="10" checked>
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">10</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="12">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">12</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="15">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">15</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="20">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">20</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="25">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">25</span>
+                                            </div>
+                                            <div class="toggle-item">
+                                                <label class="toggle-switch">
+                                                    <input type="checkbox" class="product-count-checkbox" value="30">
+                                                    <span class="toggle-slider"></span>
+                                                </label>
+                                                <span class="toggle-label">30</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Article Word Count</label>
+                                        <select class="form-select h-9 text-xs" id="word-count">
+                                            <option value="500-800">500-800 words</option>
+                                            <option value="800-1000">800-1000 words</option>
+                                            <option value="1000-1200" selected>1000-1200 words</option>
+                                            <option value="1000-1500">1000-1500 words</option>
+                                            <option value="1200-1500">1200-1500 words</option>
+                                            <option value="1500-1800">1500-1800 words</option>
+                                            <option value="1500-2000">1500-2000 words</option>
+                                            <option value="1800-2000">1800-2000 words</option>
+                                            <option value="2000-2500">2000-2500 words</option>
+                                            <option value="2500-3000">2500-3000 words</option>
+                                            <option value="3000-3500">3000-3500 words</option>
+                                            <option value="3500-4000">3500-4000 words</option>
+                                        </select>
+                                        <small class="text-muted">Target length for AI-generated articles</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Publishing Options</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Post Status</label>
+                                        <select class="form-select h-9 text-xs" id="post-status" data-shadcn="true">
+                                            <option value="draft" data-icon="edit-3" data-color="text-amber-500" data-badge="Draft" data-badge-color="amber" data-sub="Save to WordPress without publishing">Draft</option>
+                                            <option value="publish" data-icon="send" data-color="text-emerald-500" data-badge="Live" data-badge-color="emerald" data-sub="Publish immediately to your site">Publish Immediately</option>
+                                            <option value="schedule" data-icon="calendar-check" data-color="text-blue-500" data-badge="Schedule" data-badge-color="blue" data-sub="Auto-schedule posts at specified intervals">Schedule Posts</option>
+                                        </select>
+                                    </div>
+                                    <div class="schedule-options" style="display: none;">
+                                        <div class="mb-3">
+                                            <label class="form-label">Posts Per Day</label>
+                                            <input type="number" class="form-control" id="posts-per-day" value="2" min="1" max="24">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Start Date</label>
+                                            <input type="date" class="form-control" id="schedule-date">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Start Time</label>
+                                            <input type="time" class="form-control" id="schedule-time" value="10:00">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid gap-3 mt-4">
+                                        <button class="btn btn-success btn-lg" id="start-btn" onclick="startGeneration()">
+                                            <i class="bi bi-play-circle"></i> Start Generation
+                                        </button>
+                                        <button class="btn btn-danger btn-lg" id="stop-btn" onclick="stopGeneration()" style="display: none;">
+                                            <i class="bi bi-stop-circle"></i> Stop
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Progress Log -->
+                            <div class="card progress-section" style="display: none;">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> Progress Log</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="progress mb-3" style="height: 30px;">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" role="progressbar" style="width: 0%">0%</div>
+                                    </div>
+                                    <p class="text-center mb-3" id="progress-text">Preparing...</p>
+                                    <div class="log-container">
+                                        <div id="log-output"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,113 @@
+# ==============================================================================
+# Git Ignore - Amazon Blog Writer (Ez Writer)
+# ==============================================================================
+
+# Embedded Python Environment (Local portable Python distribution)
+pyembd-*/
+pyembd/
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.so
+*.dll
+*.exe
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==============================================================================
+# Sensitive Credentials, API Keys & Licenses (CRITICAL: NEVER COMMIT)
+# ==============================================================================
+# Local config with actual API keys and WP passwords
+ez_writer/app_config.json
+**/app_config.json
+!ez_writer/app_config.example.json
+
+# Google Cloud Service Account credentials with private keys
+ez_writer/settings.json
+**/settings.json
+!ez_writer/settings.example.json
+
+# Local license activation flag
+ez_writer/.activated
+**/.activated
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Private certificates and keys
+*.pem
+*.key
+*.pfx
+*.p12
+
+# ==============================================================================
+# User Data, Cache & Generated Files
+# ==============================================================================
+# Published post history
+ez_writer/posts_history.json
+!ez_writer/posts_history.example.json
+
+# Downloaded / Temporary Images (Keep folder structure via .gitkeep)
+ez_writer/images/*
+!ez_writer/images/.gitkeep
+
+ez_writer/temp_better_bing/*
+!ez_writer/temp_better_bing/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# ==============================================================================
+# OS & Editor Specific Files
+# ==============================================================================
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDEs & Editors
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace

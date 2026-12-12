@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ez Writer - Professional AI Article Generator{% endblock %}</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+    <!-- Theme Flash Prevention Script (Matching Amz_Tube_Pro) -->
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'system';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
+    <!-- Tailwind CSS CDN with dark mode configured via class -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        border: 'hsl(var(--border))',
+                        input: 'hsl(var(--input))',
+                        ring: 'hsl(var(--ring))',
+                        background: 'hsl(var(--background))',
+                        foreground: 'hsl(var(--foreground))',
+                        primary: {
+                            DEFAULT: 'hsl(var(--primary))',
+                            foreground: 'hsl(var(--primary-foreground))'
+                        },
+                        secondary: {
+                            DEFAULT: 'hsl(var(--secondary))',
+                            foreground: 'hsl(var(--secondary-foreground))'
+                        },
+                        muted: {
+                            DEFAULT: 'hsl(var(--muted))',
+                            foreground: 'hsl(var(--muted-foreground))'
+                        },
+                        accent: {
+                            DEFAULT: 'hsl(var(--accent))',
+                            foreground: 'hsl(var(--accent-foreground))'
+                        },
+                        destructive: {
+                            DEFAULT: 'hsl(var(--destructive))',
+                            foreground: 'hsl(var(--destructive-foreground))'
+                        },
+                        card: {
+                            DEFAULT: 'hsl(var(--card))',
+                            foreground: 'hsl(var(--card-foreground))'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Bootstrap Icons for Backward Compatibility -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- shadcn/ui Custom Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}?v=3.3.2">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-background text-foreground flex flex-col justify-between">
+    <div class="w-full flex-1 flex flex-col">
+        <!-- Modern Navigation Bar (Matching Amz_Tube_Pro) -->
+        {% block navbar %}
+        <header id="navbar"
+            class="sticky top-0 z-50 w-full border-b border-border/60 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/80 transition-all duration-200">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between" id="navbar_inner">
+                <!-- Brand / Logo -->
+                <a href="{{ url_for('index') }}" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+                    <div
+                        class="h-9 w-9 rounded-lg border border-border dark:bg-white flex items-center justify-center text-primary-foreground shadow-sm overflow-hidden p-1.5">
+                        <img src="{{ url_for('static', filename='ezwriter_icon.png') }}" alt="Ez Writer"
+                            class="w-full h-full object-contain filter"
+                            onerror="this.style.display='none'; document.getElementById('brand-fallback-icon').style.display='inline-block';">
+                        <i id="brand-fallback-icon" data-lucide="sparkles" class="w-5 h-5 hidden"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-semibold text-base tracking-tight text-foreground">Ez Writer</span>
+                            <span
+                                class="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-secondary text-secondary-foreground border border-border">v3.32</span>
+                        </div>
+                        <p class="text-xs text-muted-foreground hidden sm:block">AI-Powered Article Generator for Amazon
+                            Affiliates</p>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Controls & Actions -->
+                <div class="hidden md:flex items-center gap-2">
+                    <!-- Home Link -->
+                    <a href="{{ url_for('index') }}"
+                        class="shadcn-btn {% if request.endpoint == 'index' %}shadcn-btn-secondary font-semibold text-foreground{% else %}shadcn-btn-outline text-muted-foreground hover:text-foreground{% endif %} text-xs h-9 gap-1.5">
+                        <i data-lucide="home" class="w-4 h-4"></i>
+                        <span>Home</span>
+                    </a>
+
+                    <!-- All Article Generators Dropdown -->
+                    <div class="relative group" id="generatorsDropdownContainer">
+                        <button type="button"
+                            class="shadcn-btn {% if request.endpoint in ['product_roundup_page', 'product_roundup_by_asin_page', 'info_article_page', 'comparison_page', 'buying_guide_page', 'buying_guide_ii_page', 'product_review_page', 'qa_article_page', 'listicle_page', 'listicle_by_asin_page', 'howto_article_page'] %}shadcn-btn-secondary font-semibold text-foreground{% else %}shadcn-btn-outline text-muted-foreground hover:text-foreground{% endif %} text-xs h-9 gap-1.5"
+                            onclick="toggleGeneratorsDropdown(event)">
+                            <i data-lucide="layers" class="w-4 h-4"></i>
+                            <span>All Generators</span>
+                            <i data-lucide="chevron-down"
+                                class="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-180"></i>
+                        </button>
+
+                        <div id="generatorsDropdownMenu"
+                            class="absolute left-0 mt-1.5 w-64 rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150 z-[100]">
+                            <div class="space-y-0.5 text-xs">
+                                <a href="{{ url_for('product_roundup_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'product_roundup_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="file-text" class="w-4 h-4 text-primary"></i>
+                                    <span>Product Roundup</span>
+                                </a>
+                                <a href="{{ url_for('product_roundup_by_asin_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'product_roundup_by_asin_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="barcode" class="w-4 h-4 text-primary"></i>
+                                    <span>Roundup by ASIN</span>
+                                </a>
+                                <a href="{{ url_for('info_article_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'info_article_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="newspaper" class="w-4 h-4 text-primary"></i>
+                                    <span>Info Article</span>
+                                </a>
+                                <a href="{{ url_for('qa_article_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'qa_article_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="help-circle" class="w-4 h-4 text-primary"></i>
+                                    <span>QA Article</span>
+                                </a>
+                                <a href="{{ url_for('comparison_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'comparison_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="arrow-left-right" class="w-4 h-4 text-primary"></i>
+                                    <span>Comparison</span>
+                                </a>
+                                <a href="{{ url_for('buying_guide_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'buying_guide_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="shopping-bag" class="w-4 h-4 text-primary"></i>
+                                    <span>Buying Guide</span>
+                                </a>
+                                <a href="{{ url_for('buying_guide_ii_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'buying_guide_ii_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="check-square" class="w-4 h-4 text-primary"></i>
+                                    <span>Buying Guide II</span>
+                                </a>
+                                <a href="{{ url_for('product_review_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'product_review_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="star" class="w-4 h-4 text-primary"></i>
+                                    <span>Product Review</span>
+                                </a>
+                                <a href="{{ url_for('listicle_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'listicle_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="list-ordered" class="w-4 h-4 text-primary"></i>
+                                    <span>Listicle</span>
+                                </a>
+                                <a href="{{ url_for('listicle_by_asin_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'listicle_by_asin_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="list-checks" class="w-4 h-4 text-primary"></i>
+                                    <span>Listicle by ASIN</span>
+                                </a>
+                                <a href="{{ url_for('howto_article_page') }}"
+                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg font-medium transition-colors {% if request.endpoint == 'howto_article_page' %}bg-primary text-primary-foreground{% else %}text-foreground/80 hover:bg-secondary hover:text-foreground{% endif %}">
+                                    <i data-lucide="compass" class="w-4 h-4 text-primary"></i>
+                                    <span>How To Article</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Link -->
+                    <a href="{{ url_for('settings_page') }}" target="_blank"
+                        class="shadcn-btn {% if request.endpoint == 'settings_page' %}shadcn-btn-secondary font-semibold text-foreground{% else %}shadcn-btn-outline text-muted-foreground hover:text-foreground{% endif %} text-xs h-9 gap-1.5"
+                        title="Settings & API Configuration">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Settings</span>
+                    </a>
+
+                    <!-- History Link -->
+                    <a href="{{ url_for('history_page') }}" target="_blank"
+                        class="shadcn-btn {% if request.endpoint == 'history_page' %}shadcn-btn-secondary font-semibold text-foreground{% else %}shadcn-btn-outline text-muted-foreground hover:text-foreground{% endif %} text-xs h-9 gap-1.5"
+                        title="Article Post History">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span>History</span>
+                    </a>
+
+                    <!-- Activation Status / Button -->
+                    <button id="activationBtn" onclick="handleActivationClick()"
+                        class="shadcn-btn text-xs h-9 px-3.5 gap-1.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all"
+                        title="Activation Status">
+                        <i data-lucide="key" class="w-3.5 h-3.5"></i>
+                        <span id="activationBtnText">Activate</span>
+                    </button>
+
+                    <!-- Reload Button -->
+                    <button type="button" onclick="window.location.reload()"
+                        class="shadcn-btn shadcn-btn-outline h-9 w-9 p-0 text-muted-foreground hover:text-foreground"
+                        title="Reload Page" aria-label="Reload Page">
+                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Theme Selector Dropdown (System / Light / Dark) -->
+                    <div class="relative inline-block text-left theme-dropdown-container">
+                        <button type="button" id="theme-menu-button" onclick="toggleThemeDropdown(event)"
+                            class="shadcn-btn shadcn-btn-outline h-9 w-9 p-0 relative text-muted-foreground hover:text-foreground"
+                            title="Theme Mode (System, Light, Dark)" aria-label="Theme Mode" aria-haspopup="true">
+                            <i data-lucide="sun" class="theme-icon-sun w-4 h-4 hidden"></i>
+                            <i data-lucide="moon" class="theme-icon-moon w-4 h-4 hidden"></i>
+                            <i data-lucide="laptop" class="theme-icon-system w-4 h-4 hidden"></i>
+                        </button>
+                        <div
+                            class="theme-dropdown-menu hidden absolute right-0 mt-1.5 w-32 rounded-lg border border-border bg-card p-1 text-card-foreground shadow-xl z-[100] animate-in fade-in zoom-in-95 duration-100">
+                            <button type="button" onclick="setTheme('light')"
+                                class="theme-opt-light flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors font-medium">
+                                <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
+                                <span>Light</span>
+                            </button>
+                            <button type="button" onclick="setTheme('dark')"
+                                class="theme-opt-dark flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors font-medium">
+                                <i data-lucide="moon" class="w-3.5 h-3.5 text-blue-400"></i>
+                                <span>Dark</span>
+                            </button>
+                            <button type="button" onclick="setTheme('system')"
+                                class="theme-opt-system flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors font-medium">
+                                <i data-lucide="laptop" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                                <span>System</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu & Theme Button -->
+                <div class="flex items-center gap-2 md:hidden">
+                    <button type="button" onclick="toggleThemeQuick()"
+                        class="shadcn-btn shadcn-btn-outline h-9 w-9 p-0">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                    </button>
+                    <button class="shadcn-btn shadcn-btn-outline h-9 w-9 p-0" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobile-menu" class="hidden md:hidden border-t border-border bg-card px-4 py-3 space-y-2">
+                <a href="{{ url_for('index') }}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-secondary">
+                    Home
+                </a>
+                <div>
+                    <button onclick="toggleMobileSubmenu()"
+                        class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium hover:bg-secondary">
+                        <span>All Article Generators</span>
+                        <i id="submenu-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+                    </button>
+                    <div id="mobile-submenu" class="hidden pl-3 mt-1 space-y-1">
+                        <a href="{{ url_for('product_roundup_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Product
+                            Roundup</a>
+                        <a href="{{ url_for('product_roundup_by_asin_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Product
+                            Roundup by ASIN</a>
+                        <a href="{{ url_for('info_article_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Info
+                            Article</a>
+                        <a href="{{ url_for('qa_article_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">QA Article</a>
+                        <a href="{{ url_for('comparison_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Comparison</a>
+                        <a href="{{ url_for('buying_guide_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Buying
+                            Guide</a>
+                        <a href="{{ url_for('buying_guide_ii_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Buying Guide
+                            II</a>
+                        <a href="{{ url_for('product_review_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Product
+                            Review</a>
+                        <a href="{{ url_for('listicle_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Listicle</a>
+                        <a href="{{ url_for('listicle_by_asin_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">Listicle by
+                            ASIN</a>
+                        <a href="{{ url_for('howto_article_page') }}"
+                            class="block px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground">How To
+                            Article</a>
+                    </div>
+                </div>
+                <a href="{{ url_for('settings_page') }}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-secondary">
+                    Settings
+                </a>
+                <a href="{{ url_for('history_page') }}"
+                    class="block px-3 py-2 rounded-lg text-sm font-medium hover:bg-secondary">
+                    History
+                </a>
+                <button id="activationBtnMobile" onclick="handleActivationClick()"
+                    class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">
+                    <span id="activationBtnTextMobile">Activate</span>
+                </button>
+            </div>
+        </header>
+        {% endblock %}
+
+        <!-- Main Content Area -->
+        <main class="flex-1 w-full">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Minimalist Footer (Matching Amz_Tube_Pro) -->
+        <footer class="border-t border-border mt-12 py-6 text-center text-xs text-muted-foreground bg-background">
+            <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+                <p>&copy; <span id="currentYear"></span> Ez Writer. All rights reserved.</p>
+                <div class="flex items-center gap-4">
+                    <!-- <button type="button" onclick="scrollToTop()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors cursor-pointer" title="Back to top">
+                        <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                        <span>Top to Up</span>
+                    </button>
+                    <span class="text-border">|</span> -->
+                    <p class="flex items-center gap-1">
+                        Powered by <span class="font-medium text-foreground">Ez Nova</span>
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Floating "Top to Up" Button -->
+    <button id="scrollToTopBtn" onclick="scrollToTop()"
+        class="fixed bottom-6 right-6 sm:bottom-12 sm:right-12 z-40 p-2.5 sm:px-3 sm:py-3 rounded-full bg-primary text-primary-foreground shadow-lg hover:shadow-xl hover:bg-primary/90 transition-all duration-300 flex items-center gap-1.5 opacity-0 pointer-events-none translate-y-4 group border border-primary/20 backdrop-blur-sm cursor-pointer select-none">
+        <i data-lucide="arrow-up" class="w-5 h-5 transition-transform group-hover:-translate-y-0.5"></i>
+    </button>
+
+    <!-- Notification Toast (Matching Amz_Tube_Pro) -->
+    <div id="toast"
+        class="fixed top-8 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-lg bg-card text-foreground font-medium text-xs opacity-0 -translate-y-4 pointer-events-none transition-all duration-300 shadow-xl z-[9999] flex items-center gap-2 border border-border">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+        <span>Action completed successfully!</span>
+    </div>
+
+    <!-- Activation Modal (Styled with shadcn/ui) -->
+    <div id="activationModal"
+        class="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="shadcn-card max-w-md w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 bg-emerald-500/10 text-emerald-500 rounded-xl flex items-center justify-center">
+                    <i data-lucide="key" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-semibold text-foreground">Activate Ez Writer</h3>
+                    <p class="text-xs text-muted-foreground">Enter your purchase email address to unlock</p>
+                </div>
+            </div>
+
+            <form id="activationForm" class="space-y-4">
+                <div>
+                    <label for="activationEmail" class="block text-xs font-medium text-foreground mb-1.5">Email
+                        Address</label>
+                    <input type="email" id="activationEmail" name="email" required class="w-full text-xs"
+                        placeholder="Enter purchase email address">
+                    <p class="text-[11px] text-muted-foreground mt-1">Enter the email used for purchase</p>
+                </div>
+
+                <div id="activationMessage" class="hidden p-3 rounded-lg text-xs font-medium"></div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeActivationModal()"
+                        class="flex-1 shadcn-btn shadcn-btn-outline text-xs h-9">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 shadcn-btn shadcn-btn-primary text-xs h-9 font-semibold">
+                        Activate Now
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activation Warning Modal (Styled with shadcn/ui) -->
+    <div id="activationWarningModal"
+        class="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div
+            class="shadcn-card max-w-md w-full p-6 text-center shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
+            <div id="warningIconContainer"
+                class="w-12 h-12 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                <i id="warningIcon" data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 id="warningTitle" class="text-base font-semibold text-foreground">Activation Required</h3>
+                <p id="warningSubtitle" class="text-xs text-muted-foreground mt-1">Please activate to continue</p>
+            </div>
+
+            <p id="warningDescription" class="text-xs text-muted-foreground leading-relaxed">
+                Ez Writer must be activated before you can start generating articles. Click the Activate button to
+                proceed.
+            </p>
+
+            <div class="flex gap-2.5 pt-2">
+                <button type="button" onclick="closeActivationWarning()"
+                    class="flex-1 shadcn-btn shadcn-btn-outline text-xs h-9">
+                    Close
+                </button>
+                <button id="warningActionBtn" type="button" onclick="closeActivationWarning(); showActivationModal();"
+                    class="flex-1 shadcn-btn shadcn-btn-primary text-xs h-9 font-semibold">
+                    Activate Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Scripts -->
+    <script>
+        // ==========================================
+        // Theme Engine (System, Light, Dark)
+        // ==========================================
+        function getEffectiveTheme(theme) {
+            if (theme === 'system') {
+                return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            return theme;
+        }
+
+        function applyTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'system';
+            const effective = getEffectiveTheme(savedTheme);
+            if (effective === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            updateThemeUI(savedTheme);
+        }
+
+        function setTheme(theme) {
+            localStorage.setItem('theme', theme);
+            applyTheme();
+            closeThemeDropdown();
+        }
+        window.setAppTheme = setTheme;
+
+        function toggleThemeQuick() {
+            const current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        function toggleThemeDropdown(event) {
+            if (event) event.stopPropagation();
+            document.querySelectorAll('.theme-dropdown-menu').forEach(m => m.classList.toggle('hidden'));
+        }
+        window.toggleTheme = toggleThemeDropdown;
+
+        function closeThemeDropdown() {
+            document.querySelectorAll('.theme-dropdown-menu').forEach(m => m.classList.add('hidden'));
+        }
+
+        window.addEventListener('click', (e) => {
+            if (!e.target.closest('.theme-dropdown-container')) {
+                closeThemeDropdown();
+            }
+        });
+
+        function updateThemeUI(theme) {
+            const sunIcon = document.querySelector('.theme-icon-sun');
+            const moonIcon = document.querySelector('.theme-icon-moon');
+            const sysIcon = document.querySelector('.theme-icon-system');
+
+            if (sunIcon) sunIcon.classList.add('hidden');
+            if (moonIcon) moonIcon.classList.add('hidden');
+            if (sysIcon) sysIcon.classList.add('hidden');
+
+            if (theme === 'light' && sunIcon) sunIcon.classList.remove('hidden');
+            else if (theme === 'dark' && moonIcon) moonIcon.classList.remove('hidden');
+            else if (sysIcon) sysIcon.classList.remove('hidden');
+
+            document.querySelectorAll('.theme-dropdown-menu button').forEach(btn => {
+                btn.classList.remove('bg-accent', 'font-semibold');
+            });
+            const activeBtn = document.querySelector(`.theme-opt-${theme}`);
+            if (activeBtn) activeBtn.classList.add('bg-accent', 'font-semibold');
+        }
+
+        // Close theme dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const container = document.querySelector('.theme-dropdown-container');
+            const menu = document.querySelector('.theme-dropdown-menu');
+            if (menu && container && !container.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        // Listen for OS system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if ((localStorage.getItem('theme') || 'system') === 'system') {
+                applyTheme();
+            }
+        });
+
+        // ==========================================
+        // Top to Up (Scroll to Top)
+        // ==========================================
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // ==========================================
+        // Activation & Quota Engine
+        // ==========================================
+        let isActivated = false;
+
+        async function checkActivationStatus() {
+            try {
+                const response = await fetch('/api/check_activation');
+                const result = await response.json();
+                isActivated = result.activated;
+                updateActivationUI(result);
+            } catch (error) {
+                console.error('Failed to check activation:', error);
+            }
+        }
+
+        function updateActivationUI(activationData) {
+            const btn = document.getElementById('activationBtn');
+            const btnText = document.getElementById('activationBtnText');
+            const btnMobile = document.getElementById('activationBtnMobile');
+            const btnTextMobile = document.getElementById('activationBtnTextMobile');
+
+            if (activationData.used !== undefined) {
+                const usedEl = document.getElementById('user-used-count');
+                if (usedEl) usedEl.textContent = activationData.used;
+            }
+            if (activationData.quota !== undefined) {
+                const quotaEl = document.getElementById('user-quota-count');
+                if (quotaEl) quotaEl.textContent = activationData.quota;
+            }
+
+            if (activationData.activated) {
+                if (btnText) btnText.textContent = 'Activated ✓';
+                if (btnTextMobile) btnTextMobile.textContent = 'Activated ✓';
+
+                if (btn) {
+                    btn.className = 'shadcn-btn text-xs h-9 px-3 gap-1.5 font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 cursor-default';
+                    btn.title = `Activated by ${activationData.name} on ${activationData.activated_date}`;
+                }
+                if (btnMobile) {
+                    btnMobile.className = 'w-full text-left px-3 py-2 rounded-lg text-sm font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 cursor-default';
+                }
+            } else {
+                if (btnText) btnText.textContent = 'Activate';
+                if (btnTextMobile) btnTextMobile.textContent = 'Activate';
+                if (btn) {
+                    btn.className = 'shadcn-btn text-xs h-9 px-3.5 gap-1.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all';
+                }
+            }
+        }
+
+        function handleActivationClick() {
+            if (isActivated) {
+                window.showToast('Ez Writer is already activated!');
+            } else {
+                showActivationModal();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function toggleMobileSubmenu() {
+            const submenu = document.getElementById('mobile-submenu');
+            const chevron = document.getElementById('submenu-chevron');
+            if (submenu) submenu.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+        }
+
+        function showActivationWarning(customData = null) {
+            const modal = document.getElementById('activationWarningModal');
+            if (!modal) return;
+
+            if (customData) {
+                document.getElementById('warningTitle').textContent = customData.title || 'Limit Reached';
+                document.getElementById('warningSubtitle').textContent = customData.subtitle || 'Action Required';
+                document.getElementById('warningDescription').innerHTML = customData.message;
+
+                const actionBtn = document.getElementById('warningActionBtn');
+                actionBtn.innerText = 'Upgrade Plan';
+                actionBtn.onclick = function () { window.open('https://your-purchase-link.com', '_blank'); };
+            } else {
+                document.getElementById('warningTitle').textContent = 'Activation Required';
+                document.getElementById('warningSubtitle').textContent = 'Please activate to continue';
+                document.getElementById('warningDescription').innerHTML = 'Ez Writer must be activated before you can start generating articles. Click the Activate button to activate your copy.';
+
+                const actionBtn = document.getElementById('warningActionBtn');
+                actionBtn.innerText = 'Activate Now';
+                actionBtn.onclick = function () { closeActivationWarning(); showActivationModal(); };
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeActivationWarning() {
+            const modal = document.getElementById('activationWarningModal');
+            if (modal) modal.classList.add('hidden');
+
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.disabled = false;
+                for (let node of startBtn.childNodes) {
+                    if (node.nodeType === Node.TEXT_NODE && node.textContent.includes('Generating')) {
+                        node.textContent = node.textContent.replace('Generating...', 'Start Generation');
+                        break;
+                    }
+                }
+            }
+        }
+
+        function showActivationModal() {
+            const modal = document.getElementById('activationModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.getElementById('activationEmail')?.focus();
+            }
+        }
+
+        function closeActivationModal() {
+            const modal = document.getElementById('activationModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                document.getElementById('activationForm')?.reset();
+                document.getElementById('activationMessage')?.classList.add('hidden');
+            }
+        }
+
+        // Close modals on clicking backdrop
+        window.addEventListener('click', (e) => {
+            const actModal = document.getElementById('activationModal');
+            const warnModal = document.getElementById('activationWarningModal');
+            if (e.target === actModal) closeActivationModal();
+            if (e.target === warnModal) closeActivationWarning();
+        });
+
+        // Notification Toast (Matching Amz_Tube_Pro)
+        window.showToast = function (msg = 'Action completed successfully!', typeOrError = false) {
+            const t = document.getElementById('toast');
+            if (!t) return;
+            const textEl = t.querySelector('span');
+            if (textEl) textEl.textContent = msg;
+
+            let iconHtml = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0"></i>';
+            if (typeOrError === true || typeOrError === 'error' || typeOrError === 'danger') {
+                iconHtml = '<i data-lucide="alert-circle" class="w-4 h-4 text-destructive shrink-0"></i>';
+            } else if (typeOrError === 'warning') {
+                iconHtml = '<i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0"></i>';
+            } else if (typeOrError === 'info') {
+                iconHtml = '<i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0"></i>';
+            }
+
+            const iconEl = t.querySelector('i, svg');
+            if (iconEl) {
+                iconEl.outerHTML = iconHtml;
+            }
+            if (window.lucide) lucide.createIcons();
+            t.classList.remove('opacity-0', '-translate-y-4');
+            t.classList.add('opacity-100', 'translate-y-0');
+            if (window._toastTimer) clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                t.classList.remove('opacity-100', 'translate-y-0');
+                t.classList.add('opacity-0', '-translate-y-4');
+            }, 2500);
+        };
+        window.showAlert = function (message, type = 'info') {
+            window.showToast(message, type);
+        };
+        window.toast = window.showToast;
+        var showToast = window.showToast;
+        var showAlert = window.showAlert;
+
+        // Global Textarea Action Helpers (Copy, Paste, Clear)
+        window.copyTextarea = function (targetId) {
+            const el = document.getElementById(targetId) || document.querySelector(targetId);
+            if (!el || !el.value.trim()) {
+                window.showToast('Nothing to copy.', 'warning');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(el.value).then(() => {
+                    window.showToast('Content copied to clipboard.', 'success');
+                }).catch(() => {
+                    window.showToast('Failed to copy to clipboard.', 'error');
+                });
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = el.value;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    window.showToast('Content copied to clipboard.', 'success');
+                } catch (e) {
+                    window.showToast('Failed to copy to clipboard.', 'error');
+                }
+                document.body.removeChild(ta);
+            }
+        };
+
+        window.pasteTextarea = async function (targetId) {
+            const el = document.getElementById(targetId) || document.querySelector(targetId);
+            if (!el) return;
+            try {
+                const text = await navigator.clipboard.readText();
+                if (!text || !text.trim()) {
+                    window.showToast('Clipboard is empty.', 'warning');
+                    return;
+                }
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                if (start !== undefined && end !== undefined && start !== end) {
+                    el.setRangeText(text, start, end, 'end');
+                } else if (el.value.trim().length > 0) {
+                    el.value = el.value.trim() + "\n" + text.trim();
+                } else {
+                    el.value = text.trim();
+                }
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                window.showToast('Pasted from clipboard.', 'success');
+            } catch (err) {
+                window.showToast('Clipboard permission needed. Use Ctrl+V.', 'warning');
+            }
+        };
+
+        window.clearTextarea = function (targetId) {
+            const el = document.getElementById(targetId) || document.querySelector(targetId);
+            if (el) {
+                if (!el.value.trim()) {
+                    window.showToast('Field is already empty.', 'info');
+                    return;
+                }
+                el.value = '';
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                window.showToast('Content cleared.', 'success');
+            }
+        };
+
+        var copyTextarea = window.copyTextarea;
+        var pasteTextarea = window.pasteTextarea;
+        var clearTextarea = window.clearTextarea;
+
+        // Initialize on DOM ready
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+            checkActivationStatus();
+
+            const yrEl = document.getElementById('currentYear');
+            if (yrEl) yrEl.innerText = new Date().getFullYear();
+
+            if (window.lucide) lucide.createIcons();
+
+            // Navbar scroll blur and Top-to-Up button scroll handler
+            const navbar = document.getElementById('navbar');
+            const navbarInner = document.getElementById('navbar_inner');
+            const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                if (navbar) {
+                    if (scrollY > 20) {
+                        navbar.classList.add('navbar-scrolled');
+                    } else {
+                        navbar.classList.remove('navbar-scrolled');
+                    }
+                }
+
+                if (scrollToTopBtn) {
+                    if (scrollY > 250) {
+                        scrollToTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                        scrollToTopBtn.classList.add('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                    } else {
+                        scrollToTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                        scrollToTopBtn.classList.remove('opacity-100', 'pointer-events-auto', 'translate-y-0');
+                    }
+                }
+            }, { passive: true });
+
+            // Socket quota update
+            if (typeof io !== 'undefined') {
+                try {
+                    const globalSocket = io();
+                    globalSocket.on('quota_update', (data) => {
+                        const usedEl = document.getElementById('user-used-count');
+                        const quotaEl = document.getElementById('user-quota-count');
+                        const expiryEl = document.getElementById('user-expiry-date');
+                        if (usedEl) usedEl.textContent = data.used;
+                        if (quotaEl) quotaEl.textContent = data.quota;
+                        if (expiryEl && data.expiry) expiryEl.textContent = data.expiry;
+                    });
+
+                    // Sync Terminal Window Progress & Counter
+                    globalSocket.on('progress', (data) => {
+                        if (!data) return;
+                        const percent = data.percent !== undefined ? data.percent : (data.progress !== undefined ? data.progress : null);
+                        if (percent !== null) {
+                            document.querySelectorAll('#progress-bar, #progressBar').forEach(b => b.style.width = percent + '%');
+                            document.querySelectorAll('#progress-percent, #progressPercent').forEach(p => p.textContent = percent + '%');
+                        }
+                        if (data.current !== undefined && data.total !== undefined) {
+                            document.querySelectorAll('#articleCountDisplay, #videoCountDisplay').forEach(c => c.textContent = `${data.current}/${data.total}`);
+                            document.querySelectorAll('#progress-text, #progressStatus').forEach(s => {
+                                s.textContent = data.status || `Processing article ${data.current} of ${data.total}...`;
+                            });
+                        }
+                    });
+
+                    window.setGenerationUIState = function (isGenerating) {
+                        const startBtns = document.querySelectorAll('#start-btn, #startBtn, #start-generation');
+                        const stopBtns = document.querySelectorAll('#stop-btn, #stopBtn, #stop-generation');
+                        startBtns.forEach(b => {
+                            b.classList.toggle('hidden', isGenerating);
+                            b.style.display = isGenerating ? 'none' : 'flex';
+                            b.disabled = false;
+                            if (!isGenerating) {
+                                b.innerHTML = '<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Start Generation</span>';
+                            }
+                        });
+                        stopBtns.forEach(b => {
+                            b.classList.toggle('hidden', !isGenerating);
+                            b.style.display = isGenerating ? 'flex' : 'none';
+                            b.disabled = false;
+                            b.innerHTML = '<i data-lucide="square" class="w-4 h-4 fill-current"></i><span>Stop Generation</span>';
+                        });
+                        if (window.lucide && lucide.createIcons) lucide.createIcons();
+                    };
+
+                    window.setStopButtonLoading = function () {
+                        const stopBtns = document.querySelectorAll('#stop-btn, #stopBtn, #stop-generation');
+                        stopBtns.forEach(b => {
+                            b.disabled = true;
+                            b.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Stopping...</span>';
+                        });
+                        if (window.lucide && lucide.createIcons) lucide.createIcons();
+                    };
+
+                    globalSocket.on('generation_complete', (data) => {
+                        document.querySelectorAll('#progress-text, #progressStatus').forEach(s => {
+                            if (data && data.stopped) {
+                                s.textContent = 'Stopped by user';
+                            } else if (data && data.success === false) {
+                                s.textContent = 'Generation Stopped / Failed';
+                            } else {
+                                s.textContent = 'Completed';
+                            }
+                        });
+                        if (window.setGenerationUIState) {
+                            window.setGenerationUIState(false);
+                        }
+                    });
+                } catch (e) { }
+            }
+        });
+
+
+        // Global Copy Logs to Clipboard
+        function copyLogs() {
+            const logElem = document.getElementById('log-output') || document.getElementById('logArea') || document.getElementById('log-container') || document.getElementById('logs');
+            if (!logElem) return;
+            const logText = logElem.innerText;
+            if (!logText || !logText.trim() || logText.trim() === 'Waiting for start...') {
+                window.showToast('No logs to copy.', 'info');
+                return;
+            }
+            navigator.clipboard.writeText(logText).then(() => {
+                window.showToast('Terminal logs copied to clipboard.', 'success');
+            }).catch(() => {
+                window.showToast('Unable to copy logs automatically.', 'error');
+            });
+        }
+
+        // Global Clear Terminal Logs
+        function clearLogs() {
+            const logElem = document.getElementById('log-output') || document.getElementById('logArea') || document.getElementById('log-container') || document.getElementById('logs');
+            if (logElem) {
+                logElem.innerHTML = "Waiting for start...\n";
+                const countDisplay = document.getElementById('articleCountDisplay') || document.getElementById('videoCountDisplay');
+                if (countDisplay) countDisplay.textContent = '0/0';
+                const percent = document.getElementById('progress-percent') || document.getElementById('progressPercent');
+                if (percent) percent.textContent = '0%';
+                const pbar = document.getElementById('progress-bar') || document.getElementById('progressBar');
+                if (pbar) pbar.style.width = '0%';
+                const pstatus = document.getElementById('progress-text') || document.getElementById('progressStatus');
+                if (pstatus) pstatus.textContent = 'Idle';
+                window.showToast('Terminal logs cleared.', 'success');
+            }
+        }
+
+        window.copyLogs = copyLogs;
+        window.clearLogs = clearLogs;
+
+        // Handle activation form submission
+        document.getElementById('activationForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerText = 'Activating...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(this);
+            const data = { email: formData.get('email').trim() };
+
+            try {
+                const response = await fetch('/api/activate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                const messageDiv = document.getElementById('activationMessage');
+
+                if (result.success) {
+                    messageDiv.className = 'p-3 rounded-lg text-xs font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-500';
+                    messageDiv.innerHTML = result.message;
+                    messageDiv.classList.remove('hidden');
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    messageDiv.className = 'p-3 rounded-lg text-xs font-semibold bg-destructive/10 border border-destructive/30 text-destructive';
+                    messageDiv.innerHTML = result.message;
+                    messageDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                const messageDiv = document.getElementById('activationMessage');
+                messageDiv.className = 'p-3 rounded-lg text-xs font-semibold bg-destructive/10 border border-destructive/30 text-destructive';
+                messageDiv.innerText = 'Network error. Please try again.';
+                messageDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/shadcn-select.js') }}"></script>
+
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>

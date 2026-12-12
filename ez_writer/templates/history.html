@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Post History - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="py-8 bg-background text-foreground min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        
+        <!-- Page Header -->
+        <div class="shadcn-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border p-4 sm:p-5 border-border pb-6">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="h-11 w-11 rounded-xl bg-muted text-primary border border-border flex items-center justify-center shadow-xs shrink-0">
+                    <i data-lucide="history" class="w-5 h-5 text-foreground"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                        Post Generation History
+                    </h1>
+                    <p class="text-xs text-muted-foreground mt-0.5">Track, review and inspect generated articles published to WordPress</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="loadHistory(currentPage)"
+                        class="shadcn-btn shadcn-btn-outline text-xs h-9 px-3 gap-1.5 font-medium">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Refresh</span>
+                </button>
+                <!-- Clear History Button -->
+                <button type="button" id="clearHistoryBtn" onclick="openClearHistoryModal()"
+                        class="shadcn-btn shadcn-btn-destructive text-xs h-9 px-3 gap-1.5 font-medium">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Clear History</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- History Table Card -->
+        <div class="shadcn-card overflow-hidden">
+            <!-- Table Toolbar -->
+            <div class="p-4 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xs font-semibold text-foreground">Generated Articles</span>
+                    <span id="history-total-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-primary border border-border">
+                        Loading...
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="relative w-full sm:w-72">
+                        <!-- <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"></i> -->
+                        <input type="text" id="history-search" placeholder="Search by title, keyword, module..."
+                               class="w-full h-8 pl-8 pr-3 text-xs bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-border bg-muted/30 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            <th class="px-5 py-3">Article Title</th>
+                            <th class="px-5 py-3">Keyword / Target</th>
+                            <th class="px-5 py-3 text-center">Module</th>
+                            <th class="px-5 py-3 text-center">Status</th>
+                            <th class="px-5 py-3">Date</th>
+                            <th class="px-5 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table" class="divide-y divide-border/60 text-xs">
+                        <tr>
+                            <td colspan="6" class="px-6 py-16 text-center text-muted-foreground">
+                                <div class="flex flex-col items-center gap-2">
+                                    <div class="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
+                                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-muted-foreground"></i>
+                                    </div>
+                                    <p class="font-medium text-foreground">Loading history...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination Container -->
+            <div id="pagination-container" class="border-t border-border"></div>
+        </div>
+    </div>
+
+    <!-- Clear History Confirmation Modal -->
+    <div id="clearHistoryModal" 
+         class="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4 animate-in fade-in duration-150"
+         onclick="if(event.target === this) closeClearHistoryModal()">
+        <div class="shadcn-card w-full max-w-md p-6 space-y-5 shadow-2xl border border-border animate-in zoom-in-95 duration-200">
+            <div class="flex items-start gap-3.5">
+                <div class="h-10 w-10 rounded-xl bg-destructive/10 text-destructive border border-destructive/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div class="space-y-1.5 flex-1 min-w-0">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-semibold text-foreground">Clear Generation History?</h3>
+                        <button type="button" onclick="closeClearHistoryModal()" 
+                                class="text-muted-foreground hover:text-foreground p-1 rounded-md hover:bg-muted transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-muted-foreground leading-relaxed">
+                        Are you sure you want to clear all post generation history? This action cannot be undone and will permanently erase all logged article entries.
+                    </p>
+                    <div class="p-3 bg-muted/60 rounded-lg border border-border/70 text-[11px] text-muted-foreground flex items-center gap-2">
+                        <i data-lucide="info" class="w-3.5 h-3.5 text-primary shrink-0"></i>
+                        <span>This will remove all recorded logs from your history database.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-border">
+                <button type="button" onclick="closeClearHistoryModal()" 
+                        class="shadcn-btn shadcn-btn-outline text-xs h-9 px-4 font-medium">
+                    Cancel
+                </button>
+                <button type="button" id="confirmClearHistoryBtn" onclick="confirmClearHistory()" 
+                        class="shadcn-btn shadcn-btn-destructive text-xs h-9 px-4 gap-1.5 font-semibold shadow-sm">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span id="confirmClearHistoryBtnText">Clear History</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

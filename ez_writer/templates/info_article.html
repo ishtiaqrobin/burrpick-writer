@@ -1,0 +1,838 @@
+{% extends "base.html" %}
+
+{% block title %}Info Article Generator - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen py-8 bg-background text-foreground">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <!-- Page Header -->
+        <div class="shadcn-card p-4 sm:p-5 relative overflow-hidden border border-border shadow-xs bg-gradient-to-r from-card via-card to-primary/5">
+            <!-- Top Row: Icon, Title, Mode & Feature Pills -->
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="h-11 w-11 rounded-xl bg-muted text-primary border border-border flex items-center justify-center shadow-xs shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                                Info Article Generator
+                            </h1>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-muted text-primary border border-border">
+                                <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                                Informational Mode
+                            </span>
+                        </div>
+                        <p class="text-xs text-muted-foreground mt-0.5 leading-relaxed">Generate high-ranking informational articles with Bing images, YouTube embeds & Q&A</p>
+                    </div>
+                </div>
+
+                <!-- Feature Capability Pills -->
+                <div class="flex items-center gap-2 flex-wrap self-start lg:self-center">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="book-open" class="w-3 h-3 text-amber-500"></i>
+                        <span>In-Depth Guide</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="search" class="w-3 h-3 text-emerald-500"></i>
+                        <span>SEO Rich Content</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-muted text-primary border border-border">
+                        <i data-lucide="video" class="w-3 h-3 text-blue-500"></i>
+                        <span>Media & Q&A Embeds</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Bottom Row: 4-Column Live Environment & Metadata Bar -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 pt-3.5 mt-3.5 border-t border-border/60">
+                <!-- Item 1: Target Site -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">Target Site</span>
+                        <span class="text-xs font-semibold text-foreground truncate block mt-0.5" title="{{ active_site_name }}">{{ active_site_name }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 2: Amazon Tag -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">Amazon Tag</span>
+                        <span class="text-xs font-mono font-medium text-foreground truncate block mt-0.5" title="{{ amazon_tag }}">{{ amazon_tag }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 3: AI Provider -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-purple-500/10 text-purple-500 border border-purple-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">AI Provider</span>
+                        <span class="text-xs font-semibold capitalize text-foreground truncate block mt-0.5">{{ api_service }}</span>
+                    </div>
+                </div>
+
+                <!-- Item 4: Account / Quota -->
+                <div class="flex items-center gap-2.5 p-2 rounded-lg bg-muted/40 border border-border/50">
+                    <div class="w-7 h-7 rounded-md bg-blue-500/10 text-blue-500 border border-blue-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        {% if is_activated %}
+                        <div class="flex items-center justify-between text-[10px] text-muted-foreground leading-none">
+                            <span class="uppercase font-semibold tracking-wider truncate" title="{{ user_email }}">{{ user_email.split('@')[0] if user_email else 'Account' }}</span>
+                            <span>Exp: <strong class="text-foreground font-mono" id="user-expiry-date">{{ user_expiry }}</strong></span>
+                        </div>
+                        <div class="text-xs font-semibold text-foreground mt-0.5 truncate">
+                            Quota: <span id="user-used-count">{{ user_used }}</span>/<span id="user-quota-count">{{ user_quota }}</span>
+                        </div>
+                        {% else %}
+                        <span class="block text-[10px] uppercase font-semibold text-muted-foreground tracking-wider leading-none">License</span>
+                        <span class="text-xs font-semibold text-amber-500 block mt-0.5">Trial Mode</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Keywords & Categories -->
+            <div class="space-y-6">
+                <!-- Keywords Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="list-checks" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Keywords & Categories</h2>
+                        </div>
+                    </div>
+
+                    <!-- Method Toggle -->
+                    <div>
+                        <label class="block text-xs font-semibold text-foreground mb-1.5">Add Keywords Method</label>
+                        <div class="inline-flex p-1 rounded-lg bg-muted border border-border w-full gap-1">
+                            <input type="radio" class="hidden" name="keywordMethod" id="manualKeywords" value="manual" checked>
+                            <label for="manualKeywords" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md cursor-pointer text-xs font-medium transition-all text-muted-foreground hover:text-foreground">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span>Manual Entry</span>
+                            </label>
+                            <input type="radio" class="hidden" name="keywordMethod" id="fileKeywords" value="file">
+                            <label for="fileKeywords" class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md cursor-pointer text-xs font-medium transition-all text-muted-foreground hover:text-foreground">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                                <span>Upload File</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Section -->
+                    <div id="manual-keywords-section" class="space-y-1.5">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-foreground">Keywords (one per line)</label>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="copyTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-accent cursor-pointer"
+                                    title="Copy all keywords">
+                                    <i data-lucide="copy" class="w-3 h-3"></i>
+                                    <span>Copy</span>
+                                </button>
+                                <button type="button" onclick="pasteTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-accent cursor-pointer"
+                                    title="Paste from clipboard">
+                                    <i data-lucide="clipboard-paste" class="w-3 h-3"></i>
+                                    <span>Paste</span>
+                                </button>
+                                <button type="button" onclick="clearTextarea('keywords')"
+                                    class="text-[11px] text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors px-2 py-0.5 rounded border border-border hover:bg-destructive/10 hover:border-destructive/30 cursor-pointer"
+                                    title="Clear keywords">
+                                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                    <span>Clear</span>
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="keywords" rows="8" 
+                                  class="w-full p-3 text-xs font-mono"
+                                  placeholder="Best Gaming Mouse for 2024, gaming mouse, Technology&#10;Healthy Weight Loss Tips, weight loss, Health&#10;Budget Travel Hacks, travel tips, Travel"></textarea>
+                        <p class="text-[11px] text-muted-foreground mt-1">Format: <code class="text-primary font-mono">Title, Keyword, Category</code></p>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="file-keywords-section" style="display: none;" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Upload Excel/CSV File</label>
+                            <input type="file" id="keywords-file" accept=".xlsx,.xls,.csv"
+                                   class="w-full text-xs text-muted-foreground file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-primary-foreground hover:file:opacity-90 file:cursor-pointer">
+                            <p class="text-[11px] text-muted-foreground mt-1">
+                                <strong>Excel/CSV Format:</strong><br>
+                                Column 1: Title | Column 2: Keyword | Column 3: Category<br>
+                                Example: <code class="text-primary font-mono">Best Gaming Mouse for 2024, gaming mouse, Technology</code>
+                            </p>
+                        </div>
+                        <div id="file-preview" class="hidden p-3.5 bg-muted/40 border border-border rounded-lg space-y-2.5">
+                            <div class="flex items-center gap-2 text-xs">
+                                <i data-lucide="file-check" class="w-4 h-4 text-emerald-500"></i>
+                                <strong class="text-foreground">File loaded:</strong> <span id="file-name" class="text-muted-foreground font-mono"></span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <i data-lucide="list" class="w-4 h-4 text-primary"></i>
+                                <strong class="text-foreground">Keywords found:</strong> <span id="file-count" class="text-muted-foreground font-mono font-semibold">0</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-foreground mb-1">Loaded Keywords (editable)</label>
+                                <textarea id="file-keywords-text" rows="8"
+                                          class="w-full p-3 text-xs font-mono"
+                                          placeholder="Keywords will appear here..."></textarea>
+                                <p class="text-[11px] text-muted-foreground mt-1">You can edit these keywords before starting generation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Article Options Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="sliders" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Article Options</h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Quick Q&A Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="help-circle" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Quick Question-Answer</span>
+                                    <p class="text-[11px] text-muted-foreground">Add 5 quick Q&A at the beginning of the article</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="quick-qa-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Internal Linking Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="link-2" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Internal Linking</span>
+                                    <p class="text-[11px] text-muted-foreground">Automatically add links to existing articles</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="internal-linking-toggle" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- YouTube Video Toggle -->
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-border bg-card">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="video" class="w-4 h-4 text-primary"></i>
+                                <div>
+                                    <span class="text-xs font-semibold text-foreground block">Embed YouTube Video</span>
+                                    <p class="text-[11px] text-muted-foreground">Add relevant YouTube video to post</p>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="youtube-toggle">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Images Per Post -->
+                        <div class="pt-2">
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Images per Post (Max: 10)</label>
+                            <input type="number" id="images-per-post" value="2" min="1" max="10"
+                                   class="w-full h-9 px-3 text-xs">
+                            <p class="text-[11px] text-muted-foreground mt-1">Number of Bing images with text overlay (1-10)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default Category Card -->
+                <div class="shadcn-card p-5 space-y-3">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="folder" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Default Category</h2>
+                        </div>
+                    </div>
+                    <div>
+                        <input type="text" id="default-category" value="Informative Content"
+                               class="w-full h-9 px-3 text-xs"
+                               placeholder="Informative Content">
+                        <p class="text-[11px] text-muted-foreground mt-1.5">Category automatically added to all generated articles</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Article Settings & Publishing & Progress -->
+            <div class="space-y-6">
+                <!-- Year Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="calendar" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Article Year & Title Settings</h2>
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Article Year</label>
+                            <input type="text" id="article-year" value="2025" maxlength="4"
+                                   class="w-full h-9 px-3 text-xs"
+                                   placeholder="2025">
+                            <p class="text-[11px] text-muted-foreground mt-1">Year used in article titles (e.g., "for 2025")</p>
+                        </div>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
+                            <input type="checkbox" id="include-year-in-title" class="w-4 h-4 text-primary rounded border-input">
+                            <div>
+                                <span class="text-xs font-medium text-foreground block">Include Year in Title</span>
+                                <p class="text-[11px] text-muted-foreground">Add the year to AI-generated article titles</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
+                            <input type="checkbox" id="show-featured-image" class="w-4 h-4 text-primary rounded border-input" checked>
+                            <div>
+                                <span class="text-xs font-medium text-foreground block">Show Featured Image</span>
+                                <p class="text-[11px] text-muted-foreground">Show featured image at the beginning of the post</p>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 rounded-lg border border-border bg-card cursor-pointer hover:bg-muted/40 transition-colors">
+                            <input type="checkbox" id="title-as-post-title" class="w-4 h-4 text-primary rounded border-input">
+                            <div>
+                                <span class="text-xs font-medium text-foreground block">Title as Post Title</span>
+                                <p class="text-[11px] text-muted-foreground">Use input title directly as post title (skip AI generation)</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Word Count Card -->
+                <div class="shadcn-card p-5 space-y-3">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="align-left" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Article Word Count</h2>
+                        </div>
+                    </div>
+                    <div>
+                        <select id="word-count" class="w-full h-9 px-3 text-xs" data-shadcn="true">
+                            <option value="500-800" data-icon="file-text" data-color="text-amber-500" data-badge="Short" data-badge-color="amber" data-sub="Quick summary & basic highlights">500-800 words</option>
+                            <option value="800-1000" data-icon="file-text" data-color="text-amber-500" data-badge="Compact" data-badge-color="amber" data-sub="Concise informative post">800-1000 words</option>
+                            <option value="1000-1200" data-icon="file-text" data-color="text-blue-500" data-badge="Standard" data-badge-color="blue" data-sub="Standard blog article length">1000-1200 words</option>
+                            <option value="1000-1500" data-icon="file-text" data-color="text-blue-500" data-badge="Standard" data-badge-color="blue" data-sub="Balanced coverage & SEO depth">1000-1500 words</option>
+                            <option value="1200-1500" data-icon="file-text" data-color="text-blue-500" data-badge="Standard" data-badge-color="blue" data-sub="Detailed walkthrough & explanations">1200-1500 words</option>
+                            <option value="1500-1800" data-icon="file-text" data-color="text-cyan-500" data-badge="Recommended" data-badge-color="cyan" data-sub="Optimal search engine depth" selected>1500-1800 words</option>
+                            <option value="1500-2000" data-icon="file-text" data-color="text-cyan-500" data-badge="Optimal" data-badge-color="cyan" data-sub="Thorough guide with complete steps">1500-2000 words</option>
+                            <option value="1800-2000" data-icon="book-open" data-color="text-emerald-500" data-badge="Deep" data-badge-color="emerald" data-sub="In-depth step-by-step masterclass">1800-2000 words</option>
+                            <option value="2000-2500" data-icon="book-open" data-color="text-emerald-500" data-badge="Popular" data-badge-color="emerald" data-sub="Comprehensive tutorial & analysis">2000-2500 words</option>
+                            <option value="2500-3000" data-icon="book-open" data-color="text-purple-500" data-badge="Pillar" data-badge-color="purple" data-sub="Extensive pillar resource guide">2500-3000 words</option>
+                        </select>
+                        <p class="text-[11px] text-muted-foreground mt-1.5">Target length for AI-generated articles</p>
+                    </div>
+                </div>
+
+                <!-- Custom Prompt Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Custom Assistant Prompt</h2>
+                        </div>
+                        <button onclick="toggleCustomPrompt()" class="shadcn-btn shadcn-btn-outline h-7 px-2.5 text-xs gap-1.5">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                            <span>Edit Prompt</span>
+                        </button>
+                    </div>
+                    <div id="custom-prompt-container" class="hidden space-y-3">
+                        <textarea id="custom-prompt" rows="4" 
+                                  class="w-full p-3 text-xs font-mono"
+                                  placeholder="Enter custom instructions to refine the AI output for this generator..."></textarea>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="saveCustomPrompt()" class="shadcn-btn shadcn-btn-primary h-7 px-3 text-xs font-semibold">
+                                Save for Future Use
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-muted-foreground">Personalize how the AI writes your info articles. These instructions are added to every request.</p>
+                </div>
+
+                <!-- Publishing Options Card -->
+                <div class="shadcn-card p-5 space-y-4">
+                    <div class="flex items-center justify-between pb-3 border-b border-border">
+                        <div class="flex items-center gap-2.5">
+                            <div class="h-8 w-8 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
+                                <i data-lucide="send" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Publishing Options</h2>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-foreground mb-1.5">Post Status</label>
+                            <select id="post-status" class="w-full h-9 px-3 text-xs" data-shadcn="true">
+                                <option value="draft" data-icon="edit-3" data-color="text-amber-500" data-badge="Draft" data-badge-color="amber" data-sub="Save to WordPress without publishing">Draft</option>
+                                <option value="publish" data-icon="send" data-color="text-emerald-500" data-badge="Live" data-badge-color="emerald" data-sub="Publish immediately to your site">Publish Immediately</option>
+                                <option value="schedule" data-icon="calendar-check" data-color="text-blue-500" data-badge="Schedule" data-badge-color="blue" data-sub="Auto-schedule posts at specified intervals">Schedule Posts</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-options hidden space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-foreground mb-1.5">Posts Per Day</label>
+                                <input type="number" id="posts-per-day" value="2" min="1" max="24"
+                                       class="w-full h-9 px-3 text-xs">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-foreground mb-1.5">Start Date</label>
+                                    <input type="date" id="schedule-date"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-foreground mb-1.5">Start Time</label>
+                                    <input type="time" id="schedule-time" value="10:00"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-border">
+                            <div class="flex items-center gap-2 mb-3">
+                                <i data-lucide="clock" class="w-4 h-4 text-primary"></i>
+                                <h3 class="text-xs font-semibold text-foreground">Request Delay (seconds)</h3>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-medium text-muted-foreground mb-1">Min Delay</label>
+                                    <input type="number" id="delay-min" value="1.5" step="0.1" min="0" max="10"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-muted-foreground mb-1">Max Delay</label>
+                                    <input type="number" id="delay-max" value="3" step="0.1" min="0" max="10"
+                                           class="w-full h-9 px-3 text-xs">
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-muted-foreground mt-1.5">Delay between WordPress API requests to avoid rate limiting</p>
+                        </div>
+
+                        <div class="pt-3 flex flex-col gap-2">
+                            <button id="start-btn" onclick="startGeneration()"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-primary font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                                <span>Start Generation</span>
+                            </button>
+                            <button id="stop-btn" onclick="stopGeneration()" style="display: none;"
+                                    class="w-full h-10 py-2 px-4 shadcn-btn shadcn-btn-destructive font-semibold text-xs rounded-md shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <i data-lucide="square" class="w-4 h-4 fill-current"></i>
+                                <span>Stop Generation</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Real-time Activity Log (shadcn Terminal Window) -->
+        <div id="progress-card" class="progress-section shadcn-card overflow-hidden">
+            <!-- Terminal Header Bar -->
+            <div class="shadcn-terminal-header flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1.5 mr-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block"></span>
+                    </div>
+                    <span class="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5 text-muted-foreground"></i>
+                        Pipeline Execution Terminal
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span id="articleCountDisplay" class="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-muted text-foreground border border-border mr-1">
+                        0/0
+                    </span>
+                    <button type="button" onclick="copyLogs()"
+                        class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-accent cursor-pointer"
+                        title="Copy output logs">
+                        <i data-lucide="copy" class="w-3 h-3"></i>
+                        <span class="hidden sm:inline">Copy</span>
+                    </button>
+                    <button type="button" onclick="clearLogs()"
+                        class="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded hover:bg-accent cursor-pointer"
+                        title="Clear terminal logs">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        <span class="hidden sm:inline">Clear</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Bar & Status Area -->
+            <div class="bg-muted/40 border-b border-border px-4 py-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                    Status: <span id="progress-text" class="text-foreground font-medium">Idle</span>
+                </div>
+                <span id="progress-percent" class="font-mono text-foreground font-semibold">0%</span>
+            </div>
+
+            <div class="w-full bg-muted/60 h-1">
+                <div id="progress-bar" class="bg-primary h-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <!-- Monospace Log Stream -->
+            <div id="log-output"
+                class="h-80 overflow-y-auto p-4 bg-[#18181a] font-mono text-xs text-[#d8d8de] leading-relaxed whitespace-pre-wrap selection:bg-accent selection:text-white">Waiting for start...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Schedule options visibility */
+.schedule-options.active {
+    display: block !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+const socket = io();
+
+document.addEventListener('DOMContentLoaded', () => {
+    loadCustomPrompt();
+});
+
+function toggleCustomPrompt() {
+    const container = document.getElementById('custom-prompt-container');
+    if (container) container.classList.toggle('hidden');
+}
+
+function loadCustomPrompt() {
+    fetch('/api/config?_=' + Date.now())
+        .then(res => res.json())
+        .then(config => {
+            const prompt = config.prompt_info_article || '';
+            const el = document.getElementById('custom-prompt');
+            if (el) el.value = prompt;
+        });
+}
+
+function saveCustomPrompt() {
+    const promptEl = document.getElementById('custom-prompt');
+    if (!promptEl) return;
+    const prompt = promptEl.value.trim();
+    const saveBtn = event.currentTarget || event.target;
+    const originalText = saveBtn.textContent;
+    
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+    
+    fetch('/api/config?_=' + Date.now())
+        .then(res => res.json())
+        .then(config => {
+            config.prompt_info_article = prompt;
+            return fetch('/api/config', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config)
+            });
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                saveBtn.textContent = 'Saved!';
+                setTimeout(() => {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = originalText;
+                }, 2000);
+            } else {
+                throw new Error(data.message);
+            }
+        })
+        .catch(err => {
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+            window.showToast('Failed to save custom prompt: ' + err.message, true);
+        });
+}
+
+// Keyword method toggle
+document.querySelectorAll('input[name="keywordMethod"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const manualSection = document.getElementById('manual-keywords-section');
+        const fileSection = document.getElementById('file-keywords-section');
+        
+        if (this.value === 'manual') {
+            manualSection.style.display = 'block';
+            fileSection.style.display = 'none';
+        } else {
+            manualSection.style.display = 'none';
+            fileSection.style.display = 'block';
+        }
+    });
+});
+
+// File upload handler
+document.getElementById('keywords-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, {type: 'array'});
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+        
+        // Process data - skip header row (first row)
+        let keywords = [];
+        for (let i = 1; i < jsonData.length; i++) {
+            const row = jsonData[i];
+            if (row[0]) {
+                let entry = row[0];
+                if (row[1]) entry += `, ${row[1]}`;
+                if (row[2]) entry += `, ${row[2]}`;
+                keywords.push(entry);
+            }
+        }
+        
+        document.getElementById('file-name').textContent = file.name;
+        document.getElementById('file-count').textContent = keywords.length;
+        document.getElementById('file-keywords-text').value = keywords.join('\n');
+        document.getElementById('file-preview').classList.remove('hidden');
+    };
+    reader.readAsArrayBuffer(file);
+});
+
+// Post status change handler
+document.getElementById('post-status').addEventListener('change', function() {
+    const scheduleOptions = document.querySelector('.schedule-options');
+    if (this.value === 'schedule') {
+        scheduleOptions.classList.add('active');
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('schedule-date').value = tomorrow.toISOString().split('T')[0];
+    } else {
+        scheduleOptions.classList.remove('active');
+    }
+});
+
+// Socket.IO event handlers
+socket.on('connect', function() {
+    console.log('Connected to server');
+});
+
+socket.on('progress', function(data) {
+    const progressBar = document.getElementById('progress-bar');
+    const progressPercent = document.getElementById('progress-percent');
+    const progressText = document.getElementById('progress-text');
+    
+    if (progressBar) progressBar.style.width = data.percent + '%';
+    if (progressPercent) progressPercent.textContent = data.percent + '%';
+    if (progressText) progressText.textContent = `Processing ${data.current} of ${data.total} articles...`;
+});
+
+socket.on('log', function(data) {
+    const logOutput = document.getElementById('log-output');
+    if (!logOutput) return;
+    const logEntry = document.createElement('div');
+    logEntry.textContent = data.message;
+    logOutput.appendChild(logEntry);
+    logOutput.scrollTop = logOutput.scrollHeight;
+});
+
+function startGeneration() {
+    fetch('/api/check_activation')
+        .then(res => res.json())
+        .then(activationData => {
+            if (!activationData.activated || activationData.quota_full) {
+                showActivationWarning(activationData);
+                return;
+            }
+            proceedWithInfoGeneration();
+        })
+        .catch(err => {
+            window.showToast('Unable to verify activation. Please try again.', true);
+        });
+}
+
+function proceedWithInfoGeneration() {
+    const keywordMethod = document.querySelector('input[name="keywordMethod"]:checked').value;
+    let keywordsText = '';
+    
+    if (keywordMethod === 'manual') {
+        keywordsText = document.getElementById('keywords').value;
+    } else {
+        keywordsText = document.getElementById('file-keywords-text').value;
+    }
+    
+    const keywords = keywordsText.split('\n').filter(k => k.trim());
+    if (keywords.length === 0) {
+        window.showToast('Please enter at least one keyword.', true);
+        return;
+    }
+    
+    const wordCount = document.getElementById('word-count').value;
+    const postStatus = document.getElementById('post-status').value;
+    const quickQaEnabled = document.getElementById('quick-qa-toggle').checked;
+    const internalLinkingEnabled = document.getElementById('internal-linking-toggle').checked;
+    const youtubeEnabled = document.getElementById('youtube-toggle').checked;
+    const imagesPerPost = parseInt(document.getElementById('images-per-post').value);
+    const year = document.getElementById('article-year').value;
+    const includeYearInTitle = document.getElementById('include-year-in-title').checked;
+    const showFeaturedImage = document.getElementById('show-featured-image').checked;
+    const titleAsPostTitle = document.getElementById('title-as-post-title').checked;
+    
+    const delayMin = parseFloat(document.getElementById('delay-min').value);
+    const delayMax = parseFloat(document.getElementById('delay-max').value);
+    const defaultCategory = document.getElementById('default-category').value.trim();
+    
+    let scheduleDate = '';
+    let scheduleTime = '10:00';
+    let postsPerDay = 2;
+    
+    if (postStatus === 'schedule') {
+        scheduleDate = document.getElementById('schedule-date').value;
+        scheduleTime = document.getElementById('schedule-time').value;
+        postsPerDay = parseInt(document.getElementById('posts-per-day').value);
+        
+        if (!scheduleDate) {
+            window.showToast('Please select a schedule date.', true);
+            return;
+        }
+    }
+    
+    document.querySelector('.progress-section').classList.remove('hidden');
+    document.getElementById('log-output').innerHTML = '';
+    
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    
+    if (startBtn) {
+        startBtn.disabled = true;
+    }
+    
+    fetch('/api/generate_info', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            keywords: keywords,
+            word_count: wordCount,
+            post_status: postStatus === 'schedule' ? 'future' : postStatus,
+            schedule_date: scheduleDate,
+            schedule_time: scheduleTime,
+            posts_per_day: postsPerDay,
+            quick_qa_enabled: quickQaEnabled,
+            internal_linking_enabled: internalLinkingEnabled,
+            embed_video_enabled: youtubeEnabled,
+            images_per_post: imagesPerPost,
+            year: year,
+            include_year_in_title: includeYearInTitle,
+            show_featured_image: showFeaturedImage,
+            title_as_post_title: titleAsPostTitle,
+            delay_min: delayMin,
+            delay_max: delayMax,
+            default_category: defaultCategory
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            if (window.setGenerationUIState) {
+                window.setGenerationUIState(true);
+            } else {
+                if (startBtn) { startBtn.style.display = 'none'; startBtn.classList.add('hidden'); }
+                if (stopBtn) { stopBtn.style.display = 'flex'; stopBtn.classList.remove('hidden'); stopBtn.disabled = false; }
+            }
+        } else {
+            window.showToast('Error: ' + data.message, true);
+            resetUI();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        window.showToast('An error occurred while starting generation.', true);
+        resetUI();
+    });
+}
+
+function stopGeneration() {
+    if (window.setStopButtonLoading) {
+        window.setStopButtonLoading();
+    }
+    fetch('/api/stop_info', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        resetUI();
+    })
+    .catch(error => {
+        console.error('Error stopping:', error);
+        resetUI();
+    });
+}
+
+function resetUI() {
+    if (window.setGenerationUIState) {
+        window.setGenerationUIState(false);
+        return;
+    }
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    
+    if (startBtn) {
+        startBtn.style.display = 'flex';
+        startBtn.classList.remove('hidden');
+        startBtn.disabled = false;
+        startBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Start Generation</span>';
+    }
+    
+    if (stopBtn) {
+        stopBtn.style.display = 'none';
+        stopBtn.classList.add('hidden');
+        stopBtn.disabled = false;
+        stopBtn.innerHTML = '<i data-lucide="square" class="w-4 h-4 fill-current"></i><span>Stop Generation</span>';
+    }
+    if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+}
+
+socket.on('log', function(data) {
+    if (data.message.includes('✅ Generation complete')) {
+        setTimeout(resetUI, 2000);
+    }
+});
+</script>
+{% endblock %}

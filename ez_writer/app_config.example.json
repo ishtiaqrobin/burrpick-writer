@@ -1,0 +1,93 @@
+{
+    "selected_api": "gemini",
+    "gemini_api_keys": [
+        "YOUR_GEMINI_API_KEY_HERE"
+    ],
+    "gemini_model": "gemini-2.0-flash",
+    "gemini_endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+    "openai_api_keys": [
+        "YOUR_OPENAI_API_KEY_HERE"
+    ],
+    "openai_model": "gpt-4o",
+    "openai_endpoint": "https://api.openai.com/v1/chat/completions",
+    "longcat_api_keys": [],
+    "longcat_model": "LongCat-2.0-Preview",
+    "longcat_endpoint": "https://api.longcat.chat/openai/v1/chat/completions",
+    "deepseek_api_keys": [],
+    "deepseek_models": [
+        "deepseek-chat",
+        "deepseek-reasoner"
+    ],
+    "deepseek_selected_model": "deepseek-chat",
+    "deepseek_endpoints": [
+        "https://api.deepseek.com/v1",
+        "https://api.deepseek.com"
+    ],
+    "deepseek_selected_endpoint": "https://api.deepseek.com/v1",
+    "openrouter_api_keys": [],
+    "openrouter_image_api_keys": [],
+    "openrouter_model": "google/gemini-2.0-flash-001",
+    "openrouter_image_model": "black-forest-labs/flux.2-klein-4b",
+    "openrouter_endpoint": "https://openrouter.ai/api/v1/chat/completions",
+    "groq_api_keys": [],
+    "groq_model": "qwen/qwen3-32b",
+    "groq_endpoint": "https://api.groq.com/openai/v1",
+    "google_image_api_keys": [],
+    "google_image_model": "imagen-4.0-generate-001",
+    "image_generation_source": "better_bing",
+    "enable_image_overlay": false,
+    "wp_sites": [
+        {
+            "name": "My WordPress Site",
+            "url": "https://yourwebsite.com/",
+            "user": "your_wp_username",
+            "app_password": "xxxx xxxx xxxx xxxx"
+        }
+    ],
+    "selected_wp_site": 0,
+    "partner_tags": [
+        {
+            "id": "yourtag-20",
+            "name": "yourtag-20"
+        }
+    ],
+    "selected_partner_tag": "yourtag-20",
+    "youtube_api_key": "",
+    "use_paapi": false,
+    "pa_access_key": "",
+    "pa_secret_key": "",
+    "pa_region": "us-east-1",
+    "sitemap_url": "https://yourwebsite.com/post-sitemap.xml",
+    "prompt_product_roundup": "Act as an expert affiliate marketer and product reviewer. Your goal is to create a high-converting, SEO-optimized product roundup. Focus on: 1) Catchy, benefit-driven subheadings for each product. 2) A balanced view of pros and cons based on user sentiment. 3) Clear \"Best For\" scenarios for each item. 4) Engaging introduction that addresses the reader's pain points. 5) Conversational yet authoritative tone.",
+    "prompt_product_roundup_by_asin": "You are a technical product specialist. For these specific ASINs, provide a deep-dive comparison. Emphasize: 1) Technical specification accuracy. 2) Real-world performance expectations. 3) Direct comparisons between the listed models. 4) Use a professional, data-driven tone. 5) Ensure the final recommendation is decisive and justified by the specs listed.",
+    "prompt_info_article": "You are a professional SEO writer and content strategist with expertise in creating high-ranking, reader-friendly articles.\nWrite a comprehensive SEO-optimized article.\nRequirements:\n* Generate and naturally include 15-20 relevant LSI keywords throughout the article.\n* Fully satisfy search intent.\n* Article length: 2,000-3,500+ words or as needed to cover the topic thoroughly.\n* Use simple, conversational English.\n* Write in a human, friendly, engaging, and trustworthy tone.\n* Maintain a Flesch Reading Ease score of 70+.\n* Follow Flesch readability principles:\n    * Use short sentences.\n    * Use common words.\n    * Use active voice.\n    * Keep paragraphs short (2-4 lines).\n    * Avoid jargon and complex language.\n    * Use transition words naturally.\n    * Vary sentence structure and length for a natural human flow.\nSEO Structure:\n1. SEO Title\n    * Include the primary keyword near the beginning.\n    * Make it compelling and click-worthy.\n    * Maximum 60 characters.\n2. Meta Title\n    * 50-60 characters.\n    * Include the primary keyword.\n3. Meta Description\n    * 140-160 characters.\n    * Include the primary keyword naturally.\n    * Encourage clicks.\n4. URL Slug\n    * Short, clean, and keyword-rich.\n5. Opening Summary (Most Important)\n    * Start the article with a powerful 4-5 sentence summary.\n    * Make it highly engaging and informative.\n    * Clearly explain what readers will learn.\n    * Include the primary keyword naturally.\n    * Bold the primary keyword and important keyword phrases.\n    * Create a strong hook that encourages readers to continue.\n    * This section should immediately demonstrate value and expertise.\n6. Introduction\n    * Keep the introduction shorter than the summary.\n    * Use 1-2 brief paragraphs.\n    * Introduce the topic quickly.\n    * Explain why it matters.\n    * Transition smoothly into the main content.\n7. Main Content\n    * Use H2 and H3 headings.\n    * Include the primary keyword naturally in relevant headings.\n    * Cover the topic comprehensively.\n    * Provide actionable advice.\n    * Include examples and practical insights.\n    * Use bullet points frequently.\n    * Use numbered lists when appropriate.\n    * Include comparison tables where relevant.\n    * Add Quick Tips sections.\n    * Add Common Mistakes sections.\n    * Add Expert Insights sections.\n    * Add Key Takeaways sections.\n    * Cover related subtopics to build topical authority.\nKeyword Optimization Rules:\n* Bold the primary keyword whenever it appears naturally in important locations.\n* Bold important keyword phrases and high-value SEO terms throughout the article.\n* Include the primary keyword in:\n    * SEO Title\n    * Meta Title\n    * Meta Description\n    * URL Slug\n    * Opening Summary\n    * First 100 words\n    * At least one H2 heading\n    * Several relevant subheadings\n    * Conclusion\n* Use keywords naturally.\n* Avoid keyword stuffing.\n* Prioritize readability and user experience.\nFormatting Requirements:\n* Short paragraphs.\n* Plenty of white space.\n* Bullet points and numbered lists.\n* At least one comparison table.\n* Scannable structure.\n* Reader-friendly formatting.\n* Natural content flow.\nLSI and Semantic SEO:\n* Generate and use 15-20 relevant LSI keywords.\n* Include related entities, concepts, and semantic terms.\n* Use synonyms and keyword variations naturally.\n* Build strong topical relevance around the target keyword.\nFAQ Section:\nCreate 5-6 highly relevant FAQs.\nFor each FAQ:\n* Use a question-based H3 heading.\n* Provide clear and helpful answers.\n* Naturally include related keywords.\nConclusion:\n* Summarize the main points.\n* Reinforce the primary keyword naturally.\n* Include a strong closing takeaway.\n* Encourage readers to apply what they learned.\nQuality Standards:\n* 100% original content.\n* Human-like writing style.\n* No robotic or AI-sounding phrases.\n* No fluff or filler.\n* No keyword stuffing.\n* Highly engaging and easy to read.\n* Optimized for SEO, readability, topical authority, and user experience.\n* Ensure the article feels written by an experienced human expert.\n* Focus on providing genuine value while maximizing search engine visibility.",
+    "prompt_qa_article": "You are a helpful community assistant. Format the content as a natural Q&A session. 1) Identify the most common \"how\" and \"why\" questions for this topic. 2) Provide direct, concise answers first, followed by detailed explanations. 3) Use a supportive and friendly tone. 4) Include a \"Quick Summary\" table for common troubleshooting or facts. 5) Ensure the article structure matches FAQ schema patterns.",
+    "prompt_howto_article": "Act as a professional instructor. Create a step-by-step tutorial that is easy for a beginner to follow. 1) Start with a \"What You Will Need\" section. 2) Break down instructions into logical, numbered steps. 3) Add \"Pro Tips\" for each major phase to prevent common mistakes. 4) Use action-oriented verbs (e.g., \"Click\", \"Twist\", \"Tighten\"). 5) Conclude with a \"Next Steps\" or \"Maintenance\" section.",
+    "prompt_comparison_article": "Act as an unbiased consumer advocate. Compare these products side-by-side to help the reader choose. 1) Create a clear winner for specific categories (e.g., Best Budget, Best Performance). 2) Use a \"Battle of the Brands\" descriptive style. 3) Compare specific feature performance, not just spec lists. 4) Include a final \"Which Should You Buy?\" verdict based on different user profiles.",
+    "prompt_buying_guide": "You are a veteran shopping consultant. Help the reader navigate the market for this product category. 1) Focus on \"Factors to Consider\" (Size, Durability, Price, etc.). 2) Explain technical jargon in layman's terms. 3) Create a \"Budget vs Premium\" comparison section. 4) Use an encouraging tone that builds buyer confidence. 5) Organize sections by priority—what should they look at first?",
+    "prompt_buying_guide_ii": "You are a helpful consumer advocate. Create a deep-dive, educational buying guide WITHOUT specific brand recommendations. Your goal is to empower the reader with knowledge. 1) Explain the core technology and how it works. 2) Detail 8-10 critical \"Must-Know\" buying factors. 3) Create a \"Feature Relevance Matrix\" (which features matter for which users). 4) Include a \"Long-term Costs\" analysis (maintenance, electricity, etc.). 5) Focus on building a framework for making a smart decision independently.",
+    "prompt_product_review": "Act as a professional reviewer who has personally tested the product. 1) Use first-person perspective (\"I found that...\"). 2) Focus on the \"Unboxing Experience\" and \"Build Quality\". 3) Detail the performance in specific daily-use scenarios. 4) Be honest about flaws—this builds trust. 5) Give a \"Final Score\" out of 10 for different categories like Value, Ease of Use, and Design.",
+    "prompt_listicle": "Act as a viral content creator. Create a \"Top List\" that is highly scannable and engaging. 1) Use power words in subheadings (e.g., \"Game-Changer\", \"Essential\", \"Under-the-Radar\"). 2) Keep paragraphs short and punchy. 3) Focus on the \"Why it made the list\" for each entry. 4) Use a fun, upbeat tone. 5) Include \"Honorable Mentions\" or a \"Quick Comparison Chart\" concept.",
+    "prompt_listicle_by_asin": "You are a market researcher. Analyze these specific products and organize them into a \"Best of\" list. 1) rank them based on specialized niches (e.g., \"Best for Small Spaces\", \"Best for Families\"). 2) Provide a \"Value Score\" for each based on features vs price. 3) Use bullet points for key features to ensure readability. 4) Maintain a consistent, expert comparative tone throughout.",
+    "readability_enabled": false,
+    "reading_level": "grade_8",
+    "readability_target_avg_sentence_len": 18,
+    "readability_log_score": false,
+    "readability_local_simplify": false,
+    "readability_human_tone": false,
+    "deepseek_model": "deepseek-chat",
+    "deepseek_endpoint": "https://api.deepseek.com",
+    "year": "2026",
+    "default_category_product_review": "Product Review",
+    "default_category_qa_article": "Question-Answer",
+    "default_category_howto_article": "How To",
+    "default_category_comparison_article": "Product Comparison",
+    "default_category_buying_guide": "Buying Guide",
+    "default_category_buying_guide_ii": "Buying Guide",
+    "default_category_listicle": "Listicle",
+    "default_category_info_article": "Info Article",
+    "default_category_product_roundup": "Product Roundup",
+    "include_year_in_title": false,
+    "show_featured_image": false,
+    "title_as_post_title": false
+}
