@@ -5,6 +5,7 @@ Generates comprehensive single product review articles with AI
 
 import os
 import re
+import json
 import time
 import random
 import requests
@@ -337,7 +338,7 @@ def scrape_product(asin, config, log_message, MIN_DELAY, MAX_DELAY, REQUEST_TIME
                     retry_count += 1
                     continue
                 
-                soup = BeautifulSoup(response.content, 'html.parser')
+                soup = BeautifulSoup(response.text, 'html.parser')
                 success = True
             except Exception as e:
                 log_message(f"   ⚠️ Request error for {asin}: {str(e)[:50]}")
@@ -403,9 +404,10 @@ def scrape_product(asin, config, log_message, MIN_DELAY, MAX_DELAY, REQUEST_TIME
                 image_urls.append(img_elem.get('data-old-hires'))
             elif img_elem.get('data-a-dynamic-image'):
                 try:
-                    img_data = json.loads(img_elem.get('data-a-dynamic-image'))
+                    img_data = json.loads(str(img_elem.get('data-a-dynamic-image') or '{}'))
                     image_urls.append(list(img_data.keys())[-1])
-                except: pass
+                except Exception:
+                    pass
             
             if not image_urls and img_elem.get('src'):
                 image_urls.append(img_elem.get('src'))
@@ -454,12 +456,6 @@ def scrape_product(asin, config, log_message, MIN_DELAY, MAX_DELAY, REQUEST_TIME
         
     except Exception as e:
         log_message(f"   ❌ Final Scraping error for {asin}: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        return None
-        
-    except Exception as e:
-        log_message(f"   ❌ Scraping error: {str(e)}")
         import traceback
         traceback.print_exc()
         return None
@@ -663,16 +659,10 @@ Generate the complete review article in HTML format with NO MARKDOWN:"""
     if not content.startswith('<'):
         content = f"<div>{content}</div>"
     
-    # Create redesigned Amazon button (modern design, placed before H2 tags)
+    # Create dark-mode-safe Amazon CTA button using semantic .abw-cta-btn class
     amazon_button = f"""
-<div style="text-align: center; margin: 25px 0 35px 0;">
-    <div style="display: inline-block; background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); border-radius: 50px; padding: 3px; box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4); transition: all 0.3s ease;">
-        <a href="{affiliate_link}" target="_blank" rel="nofollow" style="display: inline-flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #ff8c42 0%, #ff6b35 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 50px; font-weight: 700; font-size: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: all 0.3s ease; border: 2px solid transparent; transform: scale(1);" onmouseover="this.style.transform='scale(1.05)'; this.parentElement.style.boxShadow='0 12px 35px rgba(255, 107, 53, 0.6)';" onmouseout="this.style.transform='scale(1)'; this.parentElement.style.boxShadow='0 8px 25px rgba(255, 107, 53, 0.4)';">
-            <span style="font-size: 20px;">🛒</span>
-            <span>Check Price on Amazon</span>
-            <span style="font-size: 18px;">→</span>
-        </a>
-    </div>
+<div style="text-align: center; margin: 24px 0;">
+    <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored noopener" class="abw-cta-btn">Check Price on Amazon →</a>
 </div>
 """
 
@@ -756,58 +746,12 @@ Generate the complete review article in HTML format with NO MARKDOWN:"""
         content = re.sub(r'</div>\s*\n\s*<', '</div>\n<', content)  # Remove extra spaces between divs
         content = re.sub(r'\n{3,}', '\n\n', content)  # Limit consecutive newlines
     
-    # Add final CTA
+    # Add final CTA (theme-aware .abw-verdict-box + .abw-cta-btn)
     final_cta = f"""
-    <div style="
-        background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-        border-radius: 18px;
-        padding: 32px 28px;
-        margin: 40px 0;
-        text-align: center;
-        box-shadow: 0 15px 35px rgba(0,0,0,0.12);
-        border: 1px solid rgba(0,0,0,0.05);
-    ">
-        <h3 style="
-            margin: 0 0 12px;
-            font-size: 26px;
-            color: #111;
-            font-weight: 700;
-        ">
-            Ready to Experience {short_name}?
-        </h3>
-
-        <p style="
-            font-size: 17px;
-            margin: 0 0 26px;
-            color: #555;
-            line-height: 1.6;
-        ">
-            Get the best price and verified reviews on Amazon today.
-        </p>
-
-        <a href="{affiliate_link}"
-        target="_blank"
-        rel="nofollow"
-        style="
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: linear-gradient(135deg, #ff9900, #ff6a00);
-            color: #fff;
-            padding: 16px 46px;
-            text-decoration: none;
-            border-radius: 999px;
-            font-size: 18px;
-            font-weight: 700;
-            letter-spacing: 0.3px;
-            box-shadow: 0 10px 25px rgba(255,153,0,0.35);
-            transition: all 0.25s ease;
-        "
-        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 14px 30px rgba(255,153,0,0.5)';"
-        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 10px 25px rgba(255,153,0,0.35)';"
-        >
-            🔥 Buy on Amazon
-        </a>
+    <div class="abw-verdict-box" style="text-align: center;">
+        <h3>Ready to Experience {short_name}?</h3>
+        <p>Check current availability, specifications, and verified buyer reviews on Amazon.</p>
+        <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored noopener" class="abw-cta-btn">Check Price on Amazon →</a>
     </div>
 
 """
@@ -841,195 +785,98 @@ def extract_short_name(title):
 
 
 def post_to_wordpress(article_data, product_data, categories, post_status, scheduled_time, config, log_message, generate_ai_content, delay_min=1.5, delay_max=3.0):
-    """Post review article to WordPress"""
+    """Publish single-product review article to BurrPick Next.js API (/api/v1/*) with R2 media uploads."""
+    import nextjs_publisher
     try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_app_password = wp_config.get('app_password', '')
-        
-        if not all([wp_url, wp_user, wp_app_password]):
-            log_message(f"   ⚠️ WordPress credentials not configured")
+        site = nextjs_publisher.get_nextjs_site_config(config)
+        if not site['url'] or not site['api_key']:
+            log_message("   ⚠️ Next.js site URL or API Key not configured. Configure in Settings -> Next.js Sites.")
             return None
-        
+
         title, content = article_data
-        
-        # Get or create categories
-        category_ids = []
-        for cat in categories:
-            cat_id = get_or_create_category(cat, config, log_message)
-            if cat_id:
-                category_ids.append(cat_id)
-        
-        # Upload featured image
-        featured_media_id = None
-        if product_data.get('image_url'):
-            try:
-                log_message(f"   📸 Uploading featured image...")
-                image_response = requests.get(product_data['image_url'], timeout=30)
-                if image_response.status_code == 200:
-                    # Detect image format from content
-                    import imghdr
-                    image_format = imghdr.what(None, image_response.content)
-                    if image_format == 'jpeg':
-                        mime_type = 'image/jpeg'
-                        filename = 'product_image.jpg'
-                    elif image_format == 'png':
-                        mime_type = 'image/png'
-                        filename = 'product_image.png'
-                    elif image_format == 'webp':
-                        mime_type = 'image/webp'
-                        filename = 'product_image.webp'
-                    else:
-                        # Default to JPEG if format unknown
-                        mime_type = 'image/jpeg'
-                        filename = 'product_image.jpg'
-                        log_message(f"   ℹ️ Unknown image format '{image_format}', defaulting to JPEG")
-                    
-                    # Add EXIF metadata (Keywords) - This also resizes and converts to WebP
-                    image_content = add_exif_metadata(image_response.content, product_data['title'])
-                    
-                    # Since add_exif_metadata returns WebP
-                    mime_type = 'image/webp'
-                    filename = 'product_image.webp'
-                    
-                    media_url = f"{wp_url}/wp-json/wp/v2/media"
-                    files = {'file': (filename, image_content, mime_type)}
-                    media_response = requests.post(
-                        media_url,
-                        files=files,
-                        auth=(wp_user, wp_app_password),
-                        timeout=60
-                    )
-                    if media_response.status_code in [200, 201]:
-                        media_data = media_response.json()
-                        featured_media_id = media_data.get('id')
-                        log_message(f"   ✅ Featured image uploaded: {featured_media_id}")
-                    else:
-                        log_message(f"   ⚠️ Failed to upload image: {media_response.status_code}")
-                        log_message(f"   📄 Response: {media_response.text[:200]}")
-                else:
-                    log_message(f"   ⚠️ Failed to download image: {image_response.status_code}")
-            except Exception as e:
-                log_message(f"   ⚠️ Image upload error: {str(e)}")
-        
-        # Add delay before WordPress API calls
-        delay_time = random.uniform(delay_min, delay_max)
-        log_message(f"   ⏳ WordPress API delay: {delay_time:.1f}s")
-        time.sleep(delay_time)
-        
-        # Prepare post data
-        # Generate slug from title (remove everything after colon for clean URL)
+
+        # Upload product images to Cloudflare R2 and rewrite raw Amazon URLs in content
+        featured_image_url = None
+        raw_image_urls = list(product_data.get('image_urls') or [])
+        if product_data.get('image_url') and product_data['image_url'] not in raw_image_urls:
+            raw_image_urls.insert(0, product_data['image_url'])
+
+        asin_slug = (product_data.get('asin') or 'product').lower()
+        for idx, remote_url in enumerate(raw_image_urls[:3]):
+            if not remote_url:
+                continue
+            log_message(f"   📸 Uploading product image #{idx + 1} to R2...")
+            uploaded = nextjs_publisher.upload_image_from_url(
+                remote_url,
+                filename=f"review-{asin_slug}-{idx + 1}.webp",
+                config=config,
+                log_message=log_message,
+                metadata_text=product_data.get('title') or title,
+                alt_text=product_data.get('title') or title,
+            )
+            if uploaded and uploaded.get('url'):
+                r2_url = uploaded['url']
+                if not featured_image_url:
+                    featured_image_url = r2_url
+                content = content.replace(remote_url, r2_url)
+
         title_for_slug = title.split(':')[0].strip() if ':' in title else title
-        post_data = {
-            'title': title,
-            'content': content,
-            'categories': category_ids,
-            'slug': re.sub(r'[^a-z0-9]+', '-', title_for_slug.lower()).strip('-')
-        }
-        
-        # Add featured image if available
-        if featured_media_id:
-            post_data['featured_media'] = featured_media_id
-        
-        # Set status and date
-        if post_status in ('schedule', 'future'):
-            if scheduled_time:
-                if scheduled_time <= datetime.now():
-                    scheduled_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = scheduled_time.strftime('%Y-%m-%dT%H:%M:%S')
-            else:
-                # Fallback if scheduled_time is somehow None
-                fallback_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = fallback_time.strftime('%Y-%m-%dT%H:%M:%S')
-        else:
-            post_data['status'] = 'publish' if post_status == 'publish' else 'draft'
-        
-        # Post to WordPress
-        posts_url = f"{wp_url}/wp-json/wp/v2/posts"
-        response = requests.post(
-            posts_url,
-            json=post_data,
-            auth=(wp_user, wp_app_password),
-            timeout=60
+        slug = nextjs_publisher.make_clean_slug(title_for_slug)
+
+        partner_tag = ''
+        try:
+            from app import get_partner_tag
+            partner_tag = get_partner_tag(config)
+        except Exception:
+            partner_tag = config.get('selected_partner_tag', '')
+
+        asin = product_data.get('asin', '')
+        affiliate_link = (
+            f"https://www.amazon.com/dp/{asin}?tag={partner_tag}"
+            if asin and partner_tag
+            else (f"https://www.amazon.com/dp/{asin}" if asin else None)
         )
-        
-        if response.status_code in [200, 201]:
-            response_data = response.json()
-            post_url = response_data.get('link', '')
-            post_id = response_data.get('id', 0)
-            return (post_url, post_id)
-        else:
-            log_message(f"   ❌ WordPress error: {response.status_code} - {response.text[:200]}")
-            return None
-            
+
+        product_payload = nextjs_publisher.build_products_payload([
+            {
+                'asin': asin,
+                'name': product_data.get('title') or title_for_slug,
+                'rating': product_data.get('rating'),
+                'imageUrl': featured_image_url,
+                'affiliateUrl': affiliate_link,
+                'brand': product_data.get('brand'),
+                'badge': 'Reviewed Product',
+            }
+        ])
+
+        result = nextjs_publisher.publish_post(
+            title=title,
+            content_html=content,
+            post_type='review',
+            config=config,
+            status=post_status,
+            scheduled_time=scheduled_time,
+            categories=categories,
+            slug=slug,
+            keyword=title_for_slug,
+            featured_image_url=featured_image_url,
+            featured_image_alt=product_data.get('title') or title,
+            rating=product_data.get('rating'),
+            products=product_payload,
+            log_message=log_message,
+            delay_min=delay_min,
+            delay_max=delay_max,
+        )
+
+        if result:
+            return (result['url'], result['id'])
+        return None
     except Exception as e:
-        log_message(f"   ❌ WordPress posting error: {str(e)}")
+        log_message(f"   ❌ Next.js publishing error: {str(e)}")
         return None
 
 
 def get_or_create_category(category_name, config, log_message):
-    """Get existing category ID or create new one"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_app_password = wp_config.get('app_password', '')
-        
-        # Check if category exists
-        categories_url = f"{wp_url}/wp-json/wp/v2/categories"
-        response = requests.get(
-            categories_url,
-            params={'search': category_name},
-            auth=(wp_user, wp_app_password),
-            timeout=30
-        )
-        
-        if response.status_code == 200:
-            categories = response.json()
-            for cat in categories:
-                if cat['name'].lower() == category_name.lower():
-                    return cat['id']
-        
-        # Create new category
-        response = requests.post(
-            categories_url,
-            json={'name': category_name},
-            auth=(wp_user, wp_app_password),
-            timeout=30
-        )
-        
-        if response.status_code in [200, 201]:
-            return response.json()['id']
-        
-        return None
-        
-    except Exception as e:
-        log_message(f"   ⚠️ Category error: {str(e)}")
-        return None
+    """Get existing category ID or create new one on BurrPick Next.js API."""
+    import nextjs_publisher
+    return nextjs_publisher.get_or_create_category(category_name, config, log_message)

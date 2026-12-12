@@ -1,0 +1,13 @@
+{
+  "include": ["ez_writer", "tests"],
+  "exclude": ["**/__pycache__", "pyembd-3139", "ez_writer/images"],
+  "extraPaths": [
+    "ez_writer",
+    "ez_writer/better_bing_images",
+    "pyembd-3139/Lib/site-packages"
+  ],
+  "pythonVersion": "3.13",
+  "pythonPlatform": "Windows",
+  "typeCheckingMode": "basic",
+  "reportMissingTypeStubs": false
+}

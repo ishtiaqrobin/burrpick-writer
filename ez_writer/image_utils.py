@@ -255,6 +255,7 @@ def add_exif_metadata(image_data, keyword=None, max_width=700):
             
         # Resize logic: Landscape (max-w 700), Portrait/Square (max-h 400)
         width, height = img.size
+        new_width, new_height = width, height
         needs_resize = False
         
         if height >= width:  # Portrait or Square

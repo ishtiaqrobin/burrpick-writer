@@ -11,14 +11,11 @@ import re
 import time
 import random
 import requests
-import os
 import sys
 import urllib.parse
 import urllib.request
 
-# Add better_bing_images to path
-sys.path.append(os.path.join(os.path.dirname(__file__), 'better_bing_images'))
-from bing import Bing
+from better_bing_images.bing import Bing
 import io
 import base64
 from bs4 import BeautifulSoup
@@ -196,12 +193,13 @@ def generate_articles(keywords, post_status, schedule_date, schedule_time, posts
                 log_message("   ❌ Article generation failed")
                 continue
             
-            # Post to WordPress
-            if app_config.get('wp_sites') and len(app_config.get('wp_sites', [])) > 0:
+            # Publish to BurrPick Next.js site
+            import nextjs_publisher
+            if nextjs_publisher.get_nextjs_site_config(app_config).get('url'):
                 if not generation_state.get('is_generating', False):
                     log_message("⏹ Process stopped by user")
                     break
-                emit_step_progress(0.85, f"Article {idx + 1}/{len(keywords)}: Publishing to WordPress...")
+                emit_step_progress(0.85, f"Article {idx + 1}/{len(keywords)}: Publishing to Next.js site...")
                 scheduled_time = schedule_intervals[idx] if schedule_intervals else None
                 # Debug: log what we're about to send to post_to_wordpress
                 log_message(f"   🔍 Posting article #{idx+1}: post_status='{post_status}', scheduled_time='{scheduled_time}'")
@@ -1543,103 +1541,25 @@ def insert_content_image(content, image_html, image_index):
 
 
 def upload_image_to_wordpress(image_data, keyword, title, index, config, log_message):
-    """Upload image to WordPress"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        if not wp_url or not wp_user or not wp_password:
-            return None
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-        
-        # Optimize image (resize and convert to WebP)
-        image_data = add_exif_metadata(image_data, keyword)
-        
-        safe_filename = re.sub(r'[^a-zA-Z0-9\s-]', '', keyword.lower())
-        safe_filename = re.sub(r'\s+', '-', safe_filename)
-        filename = f"{safe_filename}-{index}.webp"
-        
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        
-        headers = {'Authorization': auth_header}
-        files = {'file': (filename, image_data, 'image/webp')}
-        
-        data = {
-            'alt_text': f"{title}",
-            'caption': f"Image for {keyword}",
-            'description': f"Visual content for {keyword}"
-        }
-        
-        response = requests.post(f"{wp_api_base}/media", headers=headers, files=files, data=data, timeout=30)
-        
-        if response.status_code == 201:
-            media_data = response.json()
-            log_message(f"      ✅ Image uploaded (ID: {media_data['id']})")
-            return media_data['id']
-        else:
-            log_message(f"      ⚠️ Image upload failed: {response.status_code}")
-            return None
-            
-    except Exception as e:
-        log_message(f"      ⚠️ Image upload error: {str(e)}")
-        return None
+    """Upload image to Cloudflare R2 via BurrPick /api/v1/media."""
+    import nextjs_publisher
+    safe_filename = re.sub(r'[^a-zA-Z0-9\s-]', '', (keyword or 'howto').lower())
+    safe_filename = re.sub(r'\s+', '-', safe_filename).strip('-') or 'howto'
+    res = nextjs_publisher.upload_image_bytes(
+        image_data,
+        filename=f"{safe_filename}-{index}.webp",
+        config=config,
+        log_message=log_message,
+        alt_text=title or keyword,
+        metadata_text=keyword,
+    )
+    return res['id'] if res else None
 
 
 def get_image_url(image_id, config):
-    """Get image URL from WordPress"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-
-        # Build auth header for this request
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        headers = {'Authorization': auth_header}
-
-        response = requests.get(f"{wp_api_base}/media/{image_id}", headers=headers, timeout=10)
-        
-        if response.status_code == 200:
-            media_data = response.json()
-            return media_data.get('source_url', '')
-        else:
-            return None
-            
-    except Exception as e:
-        return None
+    """Get uploaded Cloudflare R2 URL from cache."""
+    import nextjs_publisher
+    return nextjs_publisher.get_media_url(image_id, config) or None
 
 
 def add_anchors_to_headings(content):
@@ -1828,167 +1748,47 @@ def extract_keyword_tags(keyword_phrase):
 
 
 def post_to_wordpress(article_data, keyword, categories, config, post_status, scheduled_time, log_message, generate_ai_content, delay_min=1.5, delay_max=3.0):
-    """Post article to WordPress"""
+    """Publish How-To article to BurrPick Next.js API (/api/v1/*)."""
+    import nextjs_publisher
     try:
-        import base64
-        
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        if not wp_url or not wp_user or not wp_password:
-            log_message("   ⚠️ WordPress credentials not configured")
+        site = nextjs_publisher.get_nextjs_site_config(config)
+        if not site['url'] or not site['api_key']:
+            log_message("   ⚠️ Next.js site URL or API Key not configured. Configure in Settings -> Next.js Sites.")
             return None
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-        
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        
-        # Get or create categories
-        category_ids = []
-        for cat_name in categories:
-            category_id = get_or_create_category(cat_name, config, log_message)
-            if category_id:
-                category_ids.append(category_id)
-        
-        # Add delay before WordPress API calls
-        delay_time = random.uniform(delay_min, delay_max)
-        log_message(f"   ⏳ WordPress API delay: {delay_time:.1f}s")
-        time.sleep(delay_time)
-        
-        # Prepare post data
-        post_data = {
-            'title': article_data['title'],
-            'content': article_data['content'],
-            'categories': category_ids,
-            'excerpt': article_data['meta_description'],
-            'slug': re.sub(r'[^a-z0-9]+', '-', keyword.lower()).strip('-'),
-            'meta': {
-                'description': article_data['meta_description']
-            }
-        }
-        
-        if article_data['featured_image_id']:
-            post_data['featured_media'] = article_data['featured_image_id']
-        
-        # Set status and date
-        # Accept both 'schedule' and WordPress-style 'future' as scheduling requests
-        if post_status in ('schedule', 'future'):
-            if scheduled_time:
-                if scheduled_time <= datetime.now():
-                    scheduled_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = scheduled_time.strftime('%Y-%m-%dT%H:%M:%S')
-            else:
-                # Scheduling was requested but parsing failed; schedule for ~5 minutes from now
-                fallback_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = fallback_time.strftime('%Y-%m-%dT%H:%M:%S')
-                log_message(f"   ℹ️ Scheduling fallback used: {post_data['date']} (scheduled_time was missing)")
-        else:
-            post_data['status'] = 'publish' if post_status == 'publish' else 'draft'
 
-        # Debug: show the post payload status/date being sent (no creds)
-        try:
-            debug_status = post_data.get('status')
-            debug_date = post_data.get('date', '')
-            log_message(f"   📨 Sending to WordPress: status='{debug_status}', date='{debug_date}'")
-        except Exception:
-            pass
+        featured_id = article_data.get('featured_image_id')
+        featured_image_url = nextjs_publisher.get_media_url(featured_id) if featured_id else None
+        slug = nextjs_publisher.make_clean_slug(keyword)
 
-        # Post to WordPress using HTTPBasicAuth (consistent with other modules)
-        response = requests.post(
-            f"{wp_api_base}/posts",
-            json=post_data,
-            auth=HTTPBasicAuth(wp_user, wp_password),
-            timeout=60
+        result = nextjs_publisher.publish_post(
+            title=article_data['title'],
+            content_html=article_data['content'],
+            post_type='howto',
+            config=config,
+            status=post_status,
+            scheduled_time=scheduled_time,
+            categories=categories,
+            slug=slug,
+            keyword=keyword,
+            excerpt=article_data.get('meta_description'),
+            seo_description=article_data.get('meta_description'),
+            featured_image_url=featured_image_url,
+            featured_image_alt=article_data['title'],
+            log_message=log_message,
+            delay_min=delay_min,
+            delay_max=delay_max,
         )
 
-        if response.status_code in [200, 201]:
-            post_response = response.json()
-            return post_response.get('link', '')
-        else:
-            log_message(f"   ❌ Post creation failed: {response.status_code} - {response.text[:200]}")
-            return None
-            
+        return result['url'] if result else None
     except Exception as e:
         log_message(f"   ❌ Post creation error: {str(e)}")
         return None
 
 
 def get_or_create_category(category_name, config, log_message):
-    """Get existing category ID or create new category"""
-    try:
-        import base64
-        
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-        
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        
-        headers = {
-            'Authorization': auth_header,
-            'Content-Type': 'application/json'
-        }
-        
-        # Check if category exists
-        response = requests.get(f"{wp_api_base}/categories", headers=headers, params={'search': category_name}, timeout=10)
-        
-        if response.status_code == 200:
-            categories = response.json()
-            for cat in categories:
-                if cat['name'].lower() == category_name.lower():
-                    return cat['id']
-        
-        # Create new category
-        data = {
-            'name': category_name,
-            'slug': re.sub(r'[^a-z0-9]+', '-', category_name.lower()).strip('-')
-        }
-        
-        response = requests.post(f"{wp_api_base}/categories", headers=headers, json=data, timeout=10)
-        
-        if response.status_code == 201:
-            category_data = response.json()
-            return category_data['id']
-        else:
-            return 1  # Default to Uncategorized
-            
-    except Exception as e:
-        return 1  # Default to Uncategorized
+    """Get existing category ID or create new category on BurrPick Next.js API."""
+    import nextjs_publisher
+    return nextjs_publisher.get_or_create_category(category_name, config, log_message)
 
 
 

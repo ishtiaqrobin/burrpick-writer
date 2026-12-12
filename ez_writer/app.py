@@ -62,6 +62,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # Local helper modules
 import readability
 import internal_linking
+import nextjs_publisher
 
 # --- Activation System Helpers ---
 def get_hwid():
@@ -107,6 +108,7 @@ def verify_activation_logic(email):
             
         # Find user by email (assuming column A is Email)
         user_row_idx = -1
+        user_data = []
         for i, row in enumerate(rows):
             if i == 0: continue # Skip header
             if row and len(row) > 0 and row[0].lower() == email.lower():
@@ -367,26 +369,28 @@ def check_activation(force_refresh=False):
 # --- End Activation System Helpers ---
 
 def get_partner_tag(config):
-    """Get the selected partner tag"""
-    selected_tag_id = config.get('selected_partner_tag', '')
+    """Get the selected Amazon partner tag (never falls back to a hardcoded third-party tag)."""
+    selected_tag_id = (config.get('selected_partner_tag') or '').strip()
     partner_tags = config.get('partner_tags', [])
-    
+
     # Find the selected tag
     for tag in partner_tags:
-        if tag.get('id') == selected_tag_id:
-            return tag['id']
-    
-    # Fallback: return first tag if exists
-    if partner_tags:
-        return partner_tags[0]['id']
-    
+        tag_id = (tag.get('id') or '').strip()
+        if tag_id and tag_id == selected_tag_id:
+            return tag_id
+
+    # Fallback: return first non-empty configured tag if exists
+    for tag in partner_tags:
+        tag_id = (tag.get('id') or '').strip()
+        if tag_id:
+            return tag_id
+
     # Backward compatibility: check for old partner_tag field
-    old_tag = config.get('partner_tag')
+    old_tag = (config.get('partner_tag') or '').strip()
     if old_tag:
         return old_tag
-    
-    # Ultimate fallback
-    return 'best99-20'
+
+    return ''
 
 # Import article generator modules
 import product_roundup
@@ -484,25 +488,20 @@ def load_config():
         'google_image_model': 'imagen-3.0-generate-001',
         'image_generation_source': 'bing',
         'enable_image_overlay': False,
-        'wp_sites': [
+        'nextjs_sites': [
             {
-                'name': 'Default Site',
-                'url': '',
-                'user': '',
-                'app_password': ''
+                'name': 'BurrPick',
+                'url': 'https://burrpick.com',
+                'api_key': ''
             }
         ],
-        'selected_wp_site': 0,
-        'partner_tags': [
-            {
-                'id': 'best99-20',
-                'name': 'best99-20'
-            }
-        ],
-        'selected_partner_tag': 'best99-20',
+        'selected_nextjs_site': 0,
+        'sitemap_url': 'https://burrpick.com/sitemap.xml',
+        'partner_tags': [],
+        'selected_partner_tag': '',
         'youtube_api_key': '',
         'use_paapi': False,
-        'year': '2025',
+        'year': '2026',
         'default_category_product_review': 'Product Review',
         'default_category_qa_article': 'Question-Answer',
         'default_category_howto_article': 'How To',
@@ -556,22 +555,14 @@ def save_config(config_data):
 
 
 def get_wp_config(config):
-    """Get the selected WordPress site configuration"""
-    wp_sites = config.get('wp_sites', [])
-    selected_index = config.get('selected_wp_site', 0)
-    
-    if wp_sites and 0 <= selected_index < len(wp_sites):
-        return wp_sites[selected_index]
-    elif wp_sites:
-        return wp_sites[0]  # Fallback to first site
-    else:
-        return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
+    """Get the selected Next.js (BurrPick) site configuration (legacy alias kept for compatibility)."""
+    return nextjs_publisher.get_nextjs_site_config(config)
 
 
 @app.context_processor
 def inject_global_vars():
     config = load_config()
-    wp_config = get_wp_config(config)
+    site_config = nextjs_publisher.get_nextjs_site_config(config)
     partner_tag = get_partner_tag(config)
     
     api_map = {
@@ -593,8 +584,9 @@ def inject_global_vars():
     activation = check_activation()
     
     return dict(
-        active_site_name=wp_config.get('name', 'No Site Selected'),
-        amazon_tag=partner_tag,
+        active_site_name=site_config.get('name', 'No Site Selected'),
+        active_site_url=site_config.get('url', ''),
+        amazon_tag=partner_tag or 'Not Configured',
         api_service=api_service,
         is_activated=activation.get('activated', False),
         user_email=session.get('user_email', ''),
@@ -774,7 +766,7 @@ def generate_ai_content(prompt, config, topic=None, internal_linking_enabled=Tru
                     temperature=0.7
                 )
                 
-                content = response.choices[0].message.content
+                content = response.choices[0].message.content or ''
                 
                 # Remove common word count patterns like (Word count: 1628), (78 words), etc.
                 content = re.sub(r'\(\s*(?:word\s*count|count\s*word|words)\s*:\s*\d+\s*\)', '', content, flags=re.IGNORECASE)
@@ -912,7 +904,7 @@ def generate_ai_content(prompt, config, topic=None, internal_linking_enabled=Tru
                     temperature=0.7
                 )
                 
-                content = response.choices[0].message.content
+                content = response.choices[0].message.content or ''
                 
                 # Remove common word count patterns like (Word count: 1628), (78 words), etc.
                 content = re.sub(r'\(\s*(?:word\s*count|count\s*word|words)\s*:\s*\d+\s*\)', '', content, flags=re.IGNORECASE)
@@ -973,7 +965,7 @@ def generate_ai_content(prompt, config, topic=None, internal_linking_enabled=Tru
                     temperature=0.7
                 )
 
-                content = response.choices[0].message.content
+                content = response.choices[0].message.content or ''
 
                 # Remove common word count patterns
                 content = re.sub(r'\(\s*(?:word\s*count|count\s*word|words)\s*:\s*\d+\s*\)', '', content, flags=re.IGNORECASE)
@@ -1122,7 +1114,7 @@ def generate_ai_content(prompt, config, topic=None, internal_linking_enabled=Tru
                     temperature=0.7
                 )
 
-                content = response.choices[0].message.content
+                content = response.choices[0].message.content or ''
 
                 # Remove common word count patterns
                 content = re.sub(r'\(\s*(?:word\s*count|count\s*word|words)\s*:\s*\d+\s*\)', '', content, flags=re.IGNORECASE)
@@ -1294,8 +1286,9 @@ def generate_google_image(prompt, config, log_message=None):
             # Using the correct class for Image Generation if available
             try:
                 # Try new ImageGenerationModel (SDK 0.8.0+)
-                if hasattr(genai, 'ImageGenerationModel'):
-                    model = genai.ImageGenerationModel(image_model_name)
+                image_gen_cls = getattr(genai, 'ImageGenerationModel', None)
+                if image_gen_cls is not None:
+                    model = image_gen_cls(image_model_name)
                     # Use simpler call for compatibility
                     response = model.generate_images(prompt=prompt, number_of_images=1)
                     
@@ -1687,7 +1680,7 @@ def get_config():
 @app.route('/api/config', methods=['POST'])
 def update_config():
     """Update configuration"""
-    config_data = request.json
+    config_data = request.get_json(silent=True) or {}
     
     # Merge with existing config to preserve fields not included in the request
     # (e.g. custom prompts saved from article pages, readability settings)
@@ -1699,7 +1692,7 @@ def update_config():
         'prompt_product_review', 'prompt_listicle', 'prompt_listicle_by_asin',
         'readability_enabled', 'reading_level', 'readability_target_avg_sentence_len',
         'readability_log_score', 'readability_local_simplify', 'readability_human_tone',
-        'custom_providers'
+        'custom_providers', 'nextjs_sites', 'selected_nextjs_site'
     ]
     for key in preserved_keys:
         if key not in config_data and key in existing:
@@ -1707,6 +1700,31 @@ def update_config():
     
     save_config(config_data)
     return jsonify({'success': True, 'message': 'Configuration saved successfully'})
+
+
+@app.route('/api/test_nextjs_site', methods=['POST'])
+def test_nextjs_site():
+    """Test connection to a BurrPick Next.js site via GET /api/v1/health."""
+    data = request.get_json(silent=True) or {} or {}
+    site_url = (data.get('url') or '').strip()
+    api_key = (data.get('api_key') or '').strip()
+
+    if not site_url or not api_key:
+        config = load_config()
+        active_site = nextjs_publisher.get_nextjs_site_config(config)
+        site_url = site_url or active_site.get('url', '')
+        api_key = api_key or active_site.get('api_key', '')
+
+    result = nextjs_publisher.test_nextjs_connection(site_url, api_key)
+    return jsonify(result)
+
+
+@app.route('/api/nextjs_categories', methods=['GET'])
+def get_nextjs_categories():
+    """Fetch existing categories from the active BurrPick Next.js site."""
+    config = load_config()
+    categories = nextjs_publisher.list_categories(config)
+    return jsonify({'success': True, 'categories': categories})
 
 
 @app.route('/api/history', methods=['GET'])
@@ -1781,7 +1799,7 @@ def start_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     product_counts = data.get('product_counts', [5])
     post_status = data.get('post_status', 'draft')
@@ -1867,7 +1885,7 @@ def start_info_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -1934,7 +1952,7 @@ def start_comparison_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     asin_pairs = data.get('asin_pairs', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2000,7 +2018,7 @@ def start_buying_guide_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2051,7 +2069,7 @@ def start_buying_guide_ii_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
 
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2105,7 +2123,7 @@ def start_review_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     asins_data = data.get('asins_data', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2174,7 +2192,7 @@ def start_qa_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2243,7 +2261,7 @@ def start_listicle_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     product_counts = data.get('product_counts', [5])
     post_status = data.get('post_status', 'draft')
@@ -2313,7 +2331,7 @@ def start_listicle_by_asin_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2378,7 +2396,7 @@ def start_product_roundup_by_asin_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2444,7 +2462,7 @@ def start_howto_generation():
     if generation_state['is_generating']:
         return jsonify({'success': False, 'message': 'Generation already in progress'})
     
-    data = request.json
+    data = request.get_json(silent=True) or {}
     keywords = data.get('keywords', [])
     post_status = data.get('post_status', 'draft')
     schedule_date = data.get('schedule_date', '')
@@ -2514,7 +2532,7 @@ def test_provider_connection():
     Accepts either a custom provider payload or a built-in provider id.
     """
     try:
-        data = request.json or {}
+        data = request.get_json(silent=True) or {} or {}
         provider_id = (data.get('provider_id') or '').strip()
         endpoint = (data.get('endpoint') or '').strip()
         model = (data.get('model') or '').strip()
@@ -2596,7 +2614,7 @@ def test_provider_connection():
 def activate_license():
     """Activate license by verifying email in Google Sheets"""
     try:
-        data = request.json
+        data = request.get_json(silent=True) or {}
         email = data.get('email', '').strip()
         
         if not email:

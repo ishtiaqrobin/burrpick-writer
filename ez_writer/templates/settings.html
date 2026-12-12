@@ -27,7 +27,7 @@
                         class="text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-secondary text-secondary-foreground border border-border">v3.32</span>
                 </div>
                 <p class="text-xs text-muted-foreground hidden sm:block">Configure AI Engines, Image Sourcing, Amazon
-                    Tracking & WordPress Sites</p>
+                    Tracking & Next.js Publishing Sites</p>
             </div>
         </div>
 
@@ -133,7 +133,7 @@
                 <button type="button" onclick="switchSettingsTab('wordpress_tab')" id="tab_btn_wordpress_tab"
                     class="tab-btn">
                     <i data-lucide="globe" class="w-4 h-4"></i>
-                    <span>WordPress Sites</span>
+                    <span>Next.js Sites</span>
                 </button>
                 <button type="button" onclick="switchSettingsTab('seo_tab')" id="tab_btn_seo_tab" class="tab-btn">
                     <i data-lucide="link" class="w-4 h-4"></i>
@@ -789,20 +789,20 @@
             </div>
         </div>
 
-        <!-- ================= TAB 4: WORDPRESS PUBLISHING SITES ================= -->
+        <!-- ================= TAB 4: NEXT.JS PUBLISHING SITES ================= -->
         <div id="wordpress_tab" class="tab-pane hidden space-y-6">
             <div class="shadcn-card p-6 space-y-5">
                 <div class="flex items-center justify-between pb-4 border-b border-border">
                     <div class="flex items-center gap-3">
                         <div
                             class="h-9 w-9 rounded-lg bg-muted text-foreground border border-border flex items-center justify-center shrink-0">
-                            <i class="bi bi-wordpress text-lg text-blue-500"></i>
+                            <i data-lucide="globe" class="w-4 h-4 text-emerald-500"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-semibold tracking-tight text-foreground">WordPress Publishing Sites
+                            <h2 class="text-sm font-semibold tracking-tight text-foreground">Next.js / BurrPick Publishing Sites
                             </h2>
-                            <p class="text-xs text-muted-foreground">Manage connected blogs, REST API credentials &
-                                active publishing targets</p>
+                            <p class="text-xs text-muted-foreground">Manage connected Next.js sites, Bearer API keys &amp;
+                                active publishing targets (/api/v1/*)</p>
                         </div>
                     </div>
                     <button type="button" onclick="openWordPressModal()"
@@ -824,18 +824,18 @@
                         </select>
                         <p class="text-[11px] text-muted-foreground mt-1.5 flex items-center gap-1.5">
                             <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
-                            <span>Articles will be drafted and published to this site by default.</span>
+                            <span>Articles and Cloudflare R2 images will be sent to this site via <code>/api/v1/posts</code> and <code>/api/v1/media</code>.</span>
                         </p>
                     </div>
 
-                    <!-- WordPress Sites List -->
+                    <!-- Next.js Sites List -->
                     <div class="pt-3 border-t border-border">
                         <div class="flex items-center justify-between mb-2">
                             <div>
-                                <label class="block text-xs font-semibold text-foreground">Connected WordPress
+                                <label class="block text-xs font-semibold text-foreground">Connected Next.js
                                     Sites</label>
                                 <span class="text-[10px] text-muted-foreground font-medium">Click any site card to set
-                                    as active publishing target</span>
+                                    as active publishing target, or test its API key</span>
                             </div>
                             <span id="wp-sites-count-badge"
                                 class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-muted text-muted-foreground border border-border">
@@ -862,7 +862,7 @@
                         </div>
                         <div>
                             <h2 class="text-sm font-semibold tracking-tight text-foreground">SEO & Internal Linking</h2>
-                            <p class="text-xs text-muted-foreground">Automated anchor linking via WordPress sitemap</p>
+                            <p class="text-xs text-muted-foreground">Automated anchor linking via your Next.js sitemap.xml</p>
                         </div>
                     </div>
                     <button type="button" onclick="saveSettings()"
@@ -877,17 +877,16 @@
                     <div
                         class="flex items-center rounded-lg border border-input bg-card overflow-hidden focus-within:ring-1 focus-within:ring-ring">
                         <span id="sitemap-url-prefix"
-                            class="px-3 py-2 text-xs font-mono bg-muted text-muted-foreground border-r border-border shrink-0 select-none">https://yoursite.com/</span>
+                            class="px-3 py-2 text-xs font-mono bg-muted text-muted-foreground border-r border-border shrink-0 select-none">https://burrpick.com/</span>
                         <input type="text" id="sitemap-filename"
                             class="w-full px-3 py-2 text-xs font-mono bg-transparent text-foreground border-0 focus:outline-none focus:ring-0"
-                            placeholder="sitemap_index.xml">
+                            placeholder="sitemap.xml">
                     </div>
                     <input type="hidden" id="sitemap-url">
                     <p class="text-[11px] text-muted-foreground">
-                        Specify sitemap filename (e.g. <code
-                            class="px-1 py-0.5 rounded bg-muted text-foreground">sitemap_index.xml</code> or <code
-                            class="px-1 py-0.5 rounded bg-muted text-foreground">post-sitemap.xml</code>). Base domain
-                        syncs automatically from your active WordPress site.
+                        Specify sitemap filename (for BurrPick Next.js use <code
+                            class="px-1 py-0.5 rounded bg-muted text-foreground">sitemap.xml</code>). Base domain
+                        syncs automatically from your active Next.js site.
                     </p>
                 </div>
             </div>
@@ -988,12 +987,12 @@
     </div>
 </div>
 
-<!-- WordPress Site Add/Edit Modal -->
+<!-- Next.js Site Add/Edit Modal -->
 <div id="wordpressSiteModal"
     class="fixed inset-0 bg-background/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
     <div class="shadcn-card w-full max-w-lg p-6 space-y-5 shadow-2xl border border-border">
         <div class="flex items-center justify-between pb-3 border-b border-border">
-            <h3 id="wp-modal-title" class="text-sm font-semibold text-foreground">Add WordPress Site</h3>
+            <h3 id="wp-modal-title" class="text-sm font-semibold text-foreground">Add Next.js Site</h3>
             <button onclick="closeWordPressModal()"
                 class="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors">
                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -1004,53 +1003,58 @@
             <div>
                 <label class="block text-xs font-semibold text-foreground mb-1.5">Site Name</label>
                 <input type="text" id="wp-modal-site-name" class="w-full h-9 px-3 text-xs"
-                    placeholder="e.g. Kitchen Expert Pro">
+                    placeholder="e.g. BurrPick">
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-foreground mb-1.5">WordPress Site URL</label>
+                <label class="block text-xs font-semibold text-foreground mb-1.5">Next.js Site URL</label>
                 <input type="url" id="wp-modal-url" class="w-full h-9 px-3 text-xs font-mono"
-                    placeholder="https://yoursite.com">
+                    placeholder="https://burrpick.com">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-foreground mb-1.5">Username</label>
-                    <input type="text" id="wp-modal-user" class="w-full h-9 px-3 text-xs" placeholder="admin">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-foreground mb-1.5">Application Password</label>
-                    <div class="relative flex items-center">
-                        <input type="password" id="wp-modal-password" class="w-full h-9 px-3 pr-10 text-xs font-mono"
-                            style="padding-right: 2.5rem !important;" placeholder="xxxx xxxx xxxx xxxx">
-                        <button type="button" id="toggle-wp-password-btn" onclick="toggleWpPasswordVisibility()"
-                            tabindex="-1"
-                            class="absolute right-0 top-0 bottom-0 px-2.5 flex items-center justify-center text-muted-foreground hover:text-foreground focus:outline-none transition-colors bg-transparent border-0 cursor-pointer"
-                            title="Show password">
-                            <i data-lucide="eye" id="toggle-wp-password-icon-eye" class="w-4 h-4"></i>
-                            <i data-lucide="eye-off" id="toggle-wp-password-icon-eye-off" class="w-4 h-4 hidden"></i>
-                        </button>
-                    </div>
+            <div>
+                <label class="block text-xs font-semibold text-foreground mb-1.5">Writer API Key (Bearer Token)</label>
+                <div class="relative flex items-center">
+                    <input type="password" id="wp-modal-password" class="w-full h-9 px-3 pr-10 text-xs font-mono"
+                        style="padding-right: 2.5rem !important;" placeholder="bp_xxxxxxxxxxxxxxxxxxxxxxxx">
+                    <button type="button" id="toggle-wp-password-btn" onclick="toggleWpPasswordVisibility()"
+                        tabindex="-1"
+                        class="absolute right-0 top-0 bottom-0 px-2.5 flex items-center justify-center text-muted-foreground hover:text-foreground focus:outline-none transition-colors bg-transparent border-0 cursor-pointer"
+                        title="Show API key">
+                        <i data-lucide="eye" id="toggle-wp-password-icon-eye" class="w-4 h-4"></i>
+                        <i data-lucide="eye-off" id="toggle-wp-password-icon-eye-off" class="w-4 h-4 hidden"></i>
+                    </button>
                 </div>
             </div>
+            <input type="hidden" id="wp-modal-user" value="">
+
+            <div id="nextjs-site-test-result" class="hidden p-3 rounded-lg text-xs font-medium border"></div>
+
             <p class="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                <i data-lucide="info" class="w-3.5 h-3.5 text-blue-500 shrink-0"></i>
-                <span>Generate via WP Admin &rarr; Users &rarr; Profile &rarr; Application Passwords</span>
+                <i data-lucide="info" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                <span>Generate via your BurrPick Admin &rarr; Settings &rarr; Writer Integration API Keys (<code>/admin/settings</code>)</span>
             </p>
         </div>
 
-        <div class="flex gap-2 pt-2">
-            <button onclick="closeWordPressModal()" class="shadcn-btn shadcn-btn-secondary flex-1 text-xs h-9">
-                Cancel
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-border">
+            <button type="button" onclick="testNextJsModalConnection()"
+                class="shadcn-btn shadcn-btn-outline text-xs h-9 px-3 gap-1.5">
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <span id="nextjs-modal-test-btn-text">Test Connection</span>
             </button>
-            <button onclick="saveWordPressSite()" class="shadcn-btn shadcn-btn-primary flex-1 text-xs h-9">
-                Save Site
-            </button>
+            <div class="flex gap-2">
+                <button onclick="closeWordPressModal()" class="shadcn-btn shadcn-btn-secondary text-xs h-9 px-4">
+                    Cancel
+                </button>
+                <button onclick="saveWordPressSite()" class="shadcn-btn shadcn-btn-primary text-xs h-9 px-4">
+                    Save Site
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- WordPress Site Delete Modal -->
+<!-- Next.js Site Delete Modal -->
 <div id="deleteWpSiteModal"
     class="fixed inset-0 bg-background/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4 animate-in fade-in duration-150"
     onclick="if(event.target === this) closeDeleteWpSiteModal()">
@@ -1059,7 +1063,7 @@
         <div class="flex items-center justify-between pb-3 border-b border-border">
             <h3 class="text-sm font-semibold text-destructive flex items-center gap-2">
                 <i data-lucide="alert-triangle" class="w-4 h-4"></i>
-                <span>Delete WordPress Site</span>
+                <span>Delete Next.js Site</span>
             </h3>
             <button type="button" onclick="closeDeleteWpSiteModal()"
                 class="text-muted-foreground hover:text-foreground p-1 rounded-md transition-colors">
@@ -1068,12 +1072,12 @@
         </div>
 
         <div class="space-y-3">
-            <p class="text-xs text-muted-foreground">Are you sure you want to delete this WordPress site? This action
+            <p class="text-xs text-muted-foreground">Are you sure you want to delete this Next.js site? This action
                 cannot be undone.</p>
             <div class="p-3 bg-muted/50 rounded-lg border border-border flex items-center gap-3">
                 <div
-                    class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0 border border-blue-500/20">
-                    <i class="bi bi-wordpress text-base"></i>
+                    class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-500/20">
+                    <i data-lucide="globe" class="w-4 h-4"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                     <span id="delete-wp-site-display"
@@ -1242,7 +1246,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script src="{{ url_for('static', filename='js/settings.js') }}?v=3.3.9"></script>
+<script src="{{ url_for('static', filename='js/settings.js') }}?v=3.4.0"></script>
 <script>
     // Tab Switching Logic (Matching Amz_Tube_Pro)
     function switchSettingsTab(tabId) {

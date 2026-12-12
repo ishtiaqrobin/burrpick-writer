@@ -8,14 +8,11 @@ import re
 import time
 import random
 import requests
-import os
 import sys
 import urllib.parse
 import urllib.request
 
-# Add better_bing_images to path
-sys.path.append(os.path.join(os.path.dirname(__file__), 'better_bing_images'))
-from bing import Bing
+from better_bing_images.bing import Bing
 import io
 import json
 import hmac
@@ -154,7 +151,8 @@ def clean_product_titles_batch(raw_titles, keyword, load_config, generate_ai_con
         """
         
         config = load_config()
-        response = scoped_generate_ai_content(prompt, config)
+        ai_res = generate_ai_content(prompt, config)
+        response = ai_res[0] if isinstance(ai_res, tuple) else ai_res
         
         cleaned_list = []
         table_list = []
@@ -337,7 +335,7 @@ def search_amazon_scraping(keyword, partner_tag, log_message):
                 
             if page_success:
                 try:
-                    soup = BeautifulSoup(response.content, 'html.parser')
+                    soup = BeautifulSoup(response.text, 'html.parser')
                     
                     # Extraction methods
                     current_asins = []
@@ -407,7 +405,7 @@ def search_amazon_scraping(keyword, partner_tag, log_message):
                         html_lower = response.text.lower()
                         
                         if response.status_code == 200 and len(response.text) > 10000 and "robot check" not in html_lower and "captcha" not in html_lower:
-                            soup = BeautifulSoup(response.content, 'html.parser')
+                            soup = BeautifulSoup(response.text, 'html.parser')
                             
                             # 1. Title Extraction
                             title_str = None
@@ -458,9 +456,10 @@ def search_amazon_scraping(keyword, partner_tag, log_message):
                                     image_url = img_elem.get('data-old-hires')
                                 elif img_elem.get('data-a-dynamic-image'):
                                     try:
-                                        img_data = json.loads(img_elem.get('data-a-dynamic-image'))
+                                        img_data = json.loads(str(img_elem.get('data-a-dynamic-image') or '{}'))
                                         image_url = list(img_data.keys())[-1]
-                                    except: pass
+                                    except Exception:
+                                        pass
                                 
                                 if not image_url:
                                     image_url = img_elem.get('src')
@@ -717,20 +716,20 @@ def generate_product_card_html(product, position):
 
     <div style="display: flex; gap: 20px; align-items: center;">
         <div style="flex: 0 0 150px;">
-            <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored" style="text-decoration: none;">
+            <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored noopener" style="text-decoration: none;">
                 <img src="{image_url}" alt="{title}" loading="lazy" decoding="async" style="width: 150px; height: 150px; object-fit: contain; border-radius: 10px; border: 1px solid #ddd;">
             </a>
         </div>
 
         <div style="flex: 1;">
             <h3 style="margin: 0 0 10px 0; font-size: 18px; line-height: 1.3;">
-                <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored" style="text-decoration: none; color: #333;">
+                <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored noopener" style="text-decoration: none;">
                     {title}
                 </a>
             </h3>
 
             <div style="margin-top: 25px; text-align: center;">
-                <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored" style="display: inline-block; background: linear-gradient(135deg, #FF9900 0%, #FFB347 100%); color: white; padding: 15px 35px; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 18px; box-shadow: 0 5px 20px rgba(255, 153, 0, 0.4); transition: all 0.3s ease; border: 2px solid #FF8C00;">🛒 Check Price on Amazon</a>
+                <a href="{affiliate_link}" target="_blank" rel="nofollow sponsored noopener" class="abw-cta-btn">Check Price on Amazon →</a>
             </div>
         </div>
     </div>
@@ -1296,147 +1295,52 @@ Return ONLY the complete HTML article with proper HTML formatting and NO MARKDOW
 
 
 def post_to_wordpress(content, title, keyword, categories, config, status, scheduled_time, log_message, generate_ai_content, featured_image_id=None, delay_min=1.5, delay_max=3.0):
-    """Post buying guide article to WordPress"""
+    """Publish buying guide article to BurrPick Next.js API (/api/v1/*)."""
+    import nextjs_publisher
     try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '')
-        
-        if not all([wp_url, wp_user, wp_password]):
-            log_message("      ❌ WordPress credentials missing")
+        site = nextjs_publisher.get_nextjs_site_config(config)
+        if not site['url'] or not site['api_key']:
+            log_message("      ❌ Next.js site URL or API Key missing. Configure in Settings -> Next.js Sites.")
             return None
-        
-        # Get or create categories (handle multiple)
-        category_ids = []
-        for category_name in categories:
-            category_id = get_or_create_category(category_name, config, log_message)
-            if category_id:
-                category_ids.append(category_id)
-        
-        # Create post
-        # Generate slug - use keyword if option is enabled
+
         keyword_as_post_slug = config.get('keyword_as_post_slug', False)
         if keyword_as_post_slug:
-            slug = re.sub(r'[^a-z0-9]+', '-', keyword.lower()).strip('-')
+            slug = nextjs_publisher.make_clean_slug(keyword)
             log_message(f"      ✓ Using keyword as post slug: {slug}")
         else:
-            slug = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
-        
-        post_data = {
-            'title': title,
-            'content': content,
-            'categories': category_ids if category_ids else [1],
-            'slug': slug,
-        }
-        
-        # Add featured image if provided
-        if featured_image_id:
-            post_data['featured_media'] = featured_image_id
-            log_message(f"      🖼️ Featured image set (ID: {featured_image_id})")
-        
-        # Set status and date
-        if status in ('schedule', 'future'):
-            if scheduled_time:
-                if scheduled_time <= datetime.now():
-                    scheduled_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = scheduled_time.strftime('%Y-%m-%dT%H:%M:%S')
-            else:
-                # Scheduling was requested but parsing failed; schedule for ~5 minutes from now
-                fallback_time = datetime.now() + timedelta(minutes=5)
-                post_data['status'] = 'future'
-                post_data['date'] = fallback_time.strftime('%Y-%m-%dT%H:%M:%S')
-                log_message(f"   ℹ️ Scheduling fallback used: {post_data['date']} (scheduled_time was missing)")
-        else:
-            post_data['status'] = 'publish' if status == 'publish' else 'draft'
-        
-        time.sleep(random.uniform(delay_min, delay_max))
-        delay_time = random.uniform(delay_min, delay_max)
-        log_message(f"   ⏳ WordPress API delay: {delay_time:.1f}s")
-        time.sleep(delay_time)
-        response = requests.post(
-            f"{wp_url}/wp-json/wp/v2/posts",
-            json=post_data,
-            auth=(wp_user, wp_password)
+            slug = nextjs_publisher.make_clean_slug(title)
+
+        featured_image_url = nextjs_publisher.get_media_url(featured_image_id) if featured_image_id else None
+
+        result = nextjs_publisher.publish_post(
+            title=title,
+            content_html=content,
+            post_type='buying_guide',
+            config=config,
+            status=status,
+            scheduled_time=scheduled_time,
+            categories=categories,
+            slug=slug,
+            keyword=keyword,
+            featured_image_url=featured_image_url,
+            featured_image_alt=title,
+            log_message=log_message,
+            delay_min=delay_min,
+            delay_max=delay_max,
         )
-        
-        if response.status_code == 201:
-            response_data = response.json()
-            post_id = response_data.get('id')
-            post_url = response_data.get('link', '')
-            log_message(f"      ✅ WordPress post created: ID {post_id}")
-            return (post_id, post_url)
-        else:
-            log_message(f"      ❌ WordPress post failed: HTTP {response.status_code}")
-            log_message(f"      Error: {response.text[:200]}")
-            return None
-            
+
+        if result:
+            return (result['id'], result['url'])
+        return None
     except Exception as e:
-        log_message(f"      ❌ WordPress posting error: {str(e)}")
+        log_message(f"      ❌ Next.js publishing error: {str(e)}")
         return None
 
 
 def get_or_create_category(category_name, config, log_message):
-    """Get existing category ID or create new one"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '')
-        
-        # Search for existing category
-        search_url = f"{wp_url}/wp-json/wp/v2/categories?search={category_name}"
-        response = requests.get(search_url, auth=(wp_user, wp_password))
-        
-        if response.status_code == 200:
-            categories = response.json()
-            # Check if exact match exists
-            for cat in categories:
-                if cat.get('name', '').lower() == category_name.lower():
-                    log_message(f"      📁 Using existing category: {category_name} (ID: {cat['id']})")
-                    return cat['id']
-        
-        # Create new category if not found
-        create_url = f"{wp_url}/wp-json/wp/v2/categories"
-        create_data = {'name': category_name}
-        response = requests.post(create_url, json=create_data, auth=(wp_user, wp_password))
-        
-        if response.status_code == 201:
-            category_id = response.json().get('id')
-            log_message(f"      ✅ Created new category: {category_name} (ID: {category_id})")
-            return category_id
-        else:
-            log_message(f"      ⚠️ Failed to create category, using default (Uncategorized)")
-            return 1  # Default to Uncategorized
-            
-    except Exception as e:
-        log_message(f"      ⚠️ Category error: {str(e)}, using default")
-        return 1
+    """Get existing category ID or create new one on BurrPick Next.js API."""
+    import nextjs_publisher
+    return nextjs_publisher.get_or_create_category(category_name, config, log_message)
 
 
 
@@ -1690,6 +1594,7 @@ def resize_image_to_max_width(image_data, max_width=700):
         
         # Resize logic: Landscape (max-w 700), Portrait/Square (max-h 400)
         width, height = img.size
+        new_width, new_height = width, height
         needs_resize = False
         
         if height >= width:  # Portrait or Square
@@ -2094,101 +1999,22 @@ def search_better_bing_image(keyword, title, used_urls, config, log_message):
 
 
 def upload_image_to_wordpress(image_data, keyword, title, index, config, log_message, metadata_text=None):
-    """Upload image to WordPress"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        if not wp_url or not wp_user or not wp_password:
-            return None
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-        
-        # Add EXIF metadata
-        exif_text = metadata_text if metadata_text else keyword
-        image_data = add_exif_metadata(image_data, exif_text)
-        
-        safe_filename = re.sub(r'[^a-zA-Z0-9\s-]', '', keyword.lower())
-        safe_filename = re.sub(r'\s+', '-', safe_filename)
-        filename = f"{safe_filename}-{index}.webp"
-        
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        
-        headers = {'Authorization': auth_header}
-        files = {'file': (filename, image_data, 'image/webp')}
-        
-        data = {
-            'alt_text': f"{title}",
-            'caption': f"Image for {keyword}",
-            'description': f"Visual content for {keyword}"
-        }
-        
-        response = requests.post(f"{wp_api_base}/media", headers=headers, files=files, data=data, timeout=30)
-        
-        if response.status_code == 201:
-            media_data = response.json()
-            log_message(f"      ✅ Image uploaded (ID: {media_data['id']})")
-            return media_data['id']
-        else:
-            log_message(f"      ⚠️ Image upload failed: {response.status_code}")
-            return None
-            
-    except Exception as e:
-        log_message(f"      ⚠️ Image upload error: {str(e)}")
-        return None
+    """Upload image to Cloudflare R2 via BurrPick /api/v1/media."""
+    import nextjs_publisher
+    safe_filename = re.sub(r'[^a-zA-Z0-9\s-]', '', (keyword or 'guide').lower())
+    safe_filename = re.sub(r'\s+', '-', safe_filename).strip('-') or 'guide'
+    res = nextjs_publisher.upload_image_bytes(
+        image_data,
+        filename=f"{safe_filename}-{index}.webp",
+        config=config,
+        log_message=log_message,
+        alt_text=title or keyword,
+        metadata_text=metadata_text or keyword,
+    )
+    return res['id'] if res else None
 
 
 def get_image_url(image_id, config):
-    """Get image URL from WordPress"""
-    try:
-        # Get selected WordPress site config
-        def get_wp_config(config):
-            wp_sites = config.get('wp_sites', [])
-            selected_index = config.get('selected_wp_site', 0)
-            
-            if wp_sites and 0 <= selected_index < len(wp_sites):
-                return wp_sites[selected_index]
-            elif wp_sites:
-                return wp_sites[0]  # Fallback to first site
-            else:
-                return {'name': 'Default Site', 'url': '', 'user': '', 'app_password': ''}
-        
-        wp_config = get_wp_config(config)
-        wp_url = wp_config.get('url', '').rstrip('/')
-        wp_user = wp_config.get('user', '')
-        wp_password = wp_config.get('app_password', '').replace(' ', '')
-        
-        wp_api_base = f"{wp_url}/wp-json/wp/v2"
-        
-        credentials = f"{wp_user}:{wp_password}"
-        token = base64.b64encode(credentials.encode('utf-8')).decode('utf-8')
-        auth_header = f"Basic {token}"
-        
-        headers = {'Authorization': auth_header}
-        
-        response = requests.get(f"{wp_api_base}/media/{image_id}", headers=headers, timeout=10)
-        
-        if response.status_code == 200:
-            media_data = response.json()
-            return media_data.get('source_url', '')
-        else:
-            return None
-            
-    except Exception as e:
-        return None
+    """Get uploaded Cloudflare R2 URL from cache."""
+    import nextjs_publisher
+    return nextjs_publisher.get_media_url(image_id, config) or None

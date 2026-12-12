@@ -49,7 +49,7 @@ def fetch_sitemap_urls(sitemap_url):
         response.raise_for_status()
         
         # requests handles decompression (gzip, br) automatically if libraries are installed
-        soup = BeautifulSoup(response.content, 'xml')
+        soup = BeautifulSoup(response.text, 'xml')
         
         # Check if it's a sitemap index
         sitemaps = soup.find_all(re.compile(r'^sitemap$', re.IGNORECASE))
@@ -69,14 +69,23 @@ def fetch_sitemap_urls(sitemap_url):
         
         # It's a regular sitemap
         urls = soup.find_all(re.compile(r'^url$', re.IGNORECASE))
+        # Exclude non-article static/legal/category pages from internal linking candidates
+        excluded_prefixes = (
+            '/about', '/contact', '/how-we-test', '/affiliate-disclosure',
+            '/privacy-policy', '/terms', '/search', '/category/', '/admin'
+        )
         results = []
         for u in urls:
             loc = u.find(re.compile(r'^loc$', re.IGNORECASE))
             if loc:
-                url = loc.text
+                url = loc.text.strip()
+                path = urlparse(url).path.rstrip('/')
+                if not path or any(path == p.rstrip('/') or path.startswith(p) for p in excluded_prefixes):
+                    continue
                 # Extract a pseudo-title from the slug
                 title = extract_title_from_url(url)
-                results.append({'url': url, 'title': title})
+                if title:
+                    results.append({'url': url, 'title': title})
         
         # Cache the results
         SITEMAP_CACHE[sitemap_url] = {

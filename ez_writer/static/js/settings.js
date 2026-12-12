@@ -951,8 +951,8 @@ function saveSettings() {
         google_image_model: document.getElementById('google-image-model')?.value?.trim() || 'imagen-3.0-generate-001',
         image_generation_source: document.querySelector('input[name="image-source"]:checked')?.value || 'bing',
         enable_image_overlay: document.getElementById('enable-image-overlay')?.checked || false,
-        wp_sites: [],
-        selected_wp_site: 0,
+        nextjs_sites: [],
+        selected_nextjs_site: 0,
         partner_tags: [],
         selected_partner_tag: '',
         youtube_api_key: document.getElementById('youtube-api-key')?.value?.trim() || '',
@@ -963,16 +963,18 @@ function saveSettings() {
         sitemap_url: ''
     };
 
-    const prefix = document.getElementById('sitemap-url-prefix')?.textContent?.trim() || '';
-    const filename = document.getElementById('sitemap-filename')?.value?.trim() || '';
-    config.sitemap_url = prefix + filename;
+    const prefix = document.getElementById('sitemap-url-prefix')?.textContent?.trim() || 'https://burrpick.com/';
+    const filename = document.getElementById('sitemap-filename')?.value?.trim() || 'sitemap.xml';
+    config.sitemap_url = prefix + filename.replace(/^\/+/, '');
 
-    // Get current config to preserve WP sites, partner tags, and custom prompts
+    // Get current config to preserve Next.js sites, partner tags, and custom prompts
     fetch('/api/config')
         .then(res => res.json())
         .then(currentConfig => {
-            config.wp_sites = currentConfig.wp_sites || [];
-            config.selected_wp_site = parseInt(document.getElementById('wp-site-select')?.value) || 0;
+            config.nextjs_sites = currentConfig.nextjs_sites || [];
+            config.selected_nextjs_site = parseInt(document.getElementById('wp-site-select')?.value) || 0;
+            if (currentConfig.wp_sites) config.wp_sites = currentConfig.wp_sites;
+            if (typeof currentConfig.selected_wp_site === 'number') config.selected_wp_site = currentConfig.selected_wp_site;
             config.partner_tags = currentConfig.partner_tags || [];
             config.selected_partner_tag = document.getElementById('selected-partner-tag')?.value || '';
 
@@ -1116,8 +1118,8 @@ function renderWordPressSites() {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            const sites = config.wp_sites || [];
-            const selectedIndex = typeof config.selected_wp_site === 'number' ? config.selected_wp_site : 0;
+            const sites = config.nextjs_sites || [];
+            const selectedIndex = typeof config.selected_nextjs_site === 'number' ? config.selected_nextjs_site : 0;
 
             // Update counter badge
             const countBadge = document.getElementById('wp-sites-count-badge');
@@ -1144,7 +1146,7 @@ function renderWordPressSites() {
                         option.value = index;
                         option.textContent = site.name || `Site ${index + 1}`;
                         option.setAttribute('data-icon', 'globe');
-                        option.setAttribute('data-color', 'text-blue-500');
+                        option.setAttribute('data-color', 'text-emerald-500');
                         if (site.url) {
                             try {
                                 const parsed = new URL(site.url);
@@ -1164,7 +1166,7 @@ function renderWordPressSites() {
                 siteSelect.value = sites.length > 0 ? selectedIndex : '';
                 initShadcnSelect(siteSelect, {
                     searchable: sites.length > 3,
-                    searchPlaceholder: 'Search WordPress site...'
+                    searchPlaceholder: 'Search Next.js site...'
                 });
                 if (siteSelect._syncCustomSelect) {
                     siteSelect._syncCustomSelect();
@@ -1183,25 +1185,25 @@ function renderWordPressSites() {
                 if (baseUrl && !baseUrl.endsWith('/')) {
                     baseUrl += '/';
                 }
-                prefixSpan.textContent = baseUrl;
+                prefixSpan.textContent = baseUrl || 'https://burrpick.com/';
             } else if (prefixSpan) {
-                prefixSpan.textContent = 'https://yoursite.com/';
+                prefixSpan.textContent = 'https://burrpick.com/';
             }
 
             if (sites.length === 0) {
                 sitesList.innerHTML = `
                     <div class="text-center py-10 px-4 border border-border rounded-xl bg-muted/10">
-                        <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500 shadow-sm">
-                            <i class="bi bi-wordpress text-2xl"></i>
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-sm">
+                            <i data-lucide="globe" class="w-6 h-6"></i>
                         </div>
-                        <h4 class="text-xs font-semibold text-foreground">No WordPress sites configured</h4>
+                        <h4 class="text-xs font-semibold text-foreground">No Next.js sites configured</h4>
                         <p class="text-[11px] text-muted-foreground mt-1 max-w-sm mx-auto">
-                            Add your WordPress site credentials to publish articles and enable auto-internal linking.
+                            Add your BurrPick Next.js site URL and Bearer API key to publish articles and upload images to Cloudflare R2.
                         </p>
                         <button type="button" onclick="openWordPressModal()" 
                                 class="mt-4 shadcn-btn shadcn-btn-primary text-xs h-8 px-3.5 gap-1.5 font-medium shadow-sm inline-flex items-center">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Add WordPress Site</span>
+                            <span>Add Next.js Site</span>
                         </button>
                     </div>
                 `;
@@ -1230,14 +1232,16 @@ function renderWordPressSites() {
                     }
                 } catch (e) { }
 
+                const hasKey = !!(site.api_key && site.api_key.trim());
+
                 siteDiv.innerHTML = `
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                            <div class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors ${isSelected
-                        ? 'text-blue-500'
-                        : 'text-muted-foreground group-hover:text-blue-500'
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 transition-colors ${isSelected
+                        ? 'text-emerald-500'
+                        : 'text-muted-foreground group-hover:text-emerald-500'
                     }">
-                                <i class="bi bi-wordpress text-lg"></i>
+                                <i data-lucide="globe" class="w-5 h-5"></i>
                             </div>
                             <div class="min-w-0 flex-1 space-y-1">
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -1250,28 +1254,27 @@ function renderWordPressSites() {
                                 <div class="flex items-center gap-2.5 flex-wrap text-muted-foreground">
                                     <a href="${site.url || '#'}" target="_blank" rel="noopener noreferrer" 
                                        onclick="event.stopPropagation();" 
-                                       class="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-blue-400 transition-colors truncate group/link" 
+                                       class="inline-flex items-center gap-1 text-[11px] font-mono text-muted-foreground hover:text-emerald-500 transition-colors truncate group/link" 
                                        title="Open ${site.url}">
                                         <i data-lucide="globe" class="w-3 h-3 text-muted-foreground/70 shrink-0"></i>
                                         <span class="truncate">${hostname}</span>
                                         <i data-lucide="external-link" class="w-2.5 h-2.5 opacity-0 group-hover/link:opacity-100 transition-opacity shrink-0"></i>
                                     </a>
-                                    ${site.user ? `
                                     <span class="text-border">&bull;</span>
-                                    <span class="inline-flex items-center gap-1 text-[10px] text-muted-foreground font-mono">
-                                        <i data-lucide="user" class="w-2.5 h-2.5"></i>
-                                        <span>${site.user}</span>
-                                    </span>
-                                    ` : ''}
-                                    <span class="text-border">&bull;</span>
-                                    <span class="inline-flex items-center gap-1 text-[10px] ${site.app_password ? 'text-emerald-500' : 'text-amber-500'}">
-                                        <i data-lucide="${site.app_password ? 'key-round' : 'alert-circle'}" class="w-2.5 h-2.5"></i>
-                                        <span>${site.app_password ? 'Configured' : 'Missing Password'}</span>
+                                    <span class="inline-flex items-center gap-1 text-[10px] ${hasKey ? 'text-emerald-500' : 'text-amber-500'}">
+                                        <i data-lucide="${hasKey ? 'key-round' : 'alert-circle'}" class="w-2.5 h-2.5"></i>
+                                        <span>${hasKey ? 'API Key Configured' : 'Missing API Key'}</span>
                                     </span>
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0 opacity-90 group-hover:opacity-100 transition-opacity">
+                            <button type="button" onclick="event.stopPropagation(); testNextJsSiteCard(${index})" 
+                                    class="shadcn-btn shadcn-btn-outline h-8 px-2.5 text-[11px] gap-1 text-foreground hover:bg-muted transition-colors" 
+                                    title="Test API Connection">
+                                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">Test</span>
+                            </button>
                             <button type="button" onclick="event.stopPropagation(); editWordPressSite(${index})" 
                                     class="shadcn-btn shadcn-btn-outline h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" 
                                     title="Edit Site">
@@ -1293,8 +1296,89 @@ function renderWordPressSites() {
             }
         })
         .catch(err => {
-            console.error('Failed to load WordPress sites:', err);
-            showAlert('Failed to load WordPress sites', 'danger');
+            console.error('Failed to load Next.js sites:', err);
+            showAlert('Failed to load Next.js sites', 'danger');
+        });
+}
+
+function testNextJsSiteCard(index) {
+    fetch('/api/config')
+        .then(res => res.json())
+        .then(config => {
+            const sites = config.nextjs_sites || [];
+            const site = sites[index];
+            if (!site || !site.url || !site.api_key) {
+                showAlert('Please configure both Site URL and API Key first (click Edit).', 'warning');
+                return null;
+            }
+            showAlert(`Testing connection to ${site.url}...`, 'info');
+            return fetch('/api/test_nextjs_site', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: site.url, api_key: site.api_key })
+            });
+        })
+        .then(res => res ? res.json() : null)
+        .then(data => {
+            if (!data) return;
+            if (data.success) {
+                showAlert(`✅ ${data.message}`, 'success');
+            } else {
+                showAlert(`❌ ${data.message}`, 'danger');
+            }
+        })
+        .catch(err => {
+            showAlert('Connection test failed: ' + err.message, 'danger');
+        });
+}
+
+function testNextJsModalConnection() {
+    const url = document.getElementById('wp-modal-url')?.value?.trim() || '';
+    const apiKey = document.getElementById('wp-modal-password')?.value?.trim() || '';
+    const resultEl = document.getElementById('nextjs-site-test-result');
+    const btnText = document.getElementById('nextjs-modal-test-btn-text');
+
+    if (!url || !apiKey) {
+        if (resultEl) {
+            resultEl.className = 'p-3 rounded-lg text-xs font-medium border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400';
+            resultEl.textContent = 'Enter both the Site URL and Bearer API Key before testing.';
+            resultEl.classList.remove('hidden');
+        }
+        return;
+    }
+
+    if (btnText) btnText.textContent = 'Testing...';
+    if (resultEl) {
+        resultEl.className = 'p-3 rounded-lg text-xs font-medium border border-border bg-muted text-muted-foreground';
+        resultEl.textContent = `Connecting to ${url.replace(/\/+$/, '')}/api/v1/health ...`;
+        resultEl.classList.remove('hidden');
+    }
+
+    fetch('/api/test_nextjs_site', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, api_key: apiKey })
+    })
+        .then(res => res.json())
+        .then(data => {
+            if (resultEl) {
+                if (data.success) {
+                    resultEl.className = 'p-3 rounded-lg text-xs font-medium border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+                    resultEl.textContent = '✅ ' + data.message;
+                } else {
+                    resultEl.className = 'p-3 rounded-lg text-xs font-medium border border-destructive/30 bg-destructive/10 text-destructive';
+                    resultEl.textContent = '❌ ' + data.message;
+                }
+            }
+        })
+        .catch(err => {
+            if (resultEl) {
+                resultEl.className = 'p-3 rounded-lg text-xs font-medium border border-destructive/30 bg-destructive/10 text-destructive';
+                resultEl.textContent = '❌ Network error: ' + err.message;
+            }
+        })
+        .finally(() => {
+            if (btnText) btnText.textContent = 'Test Connection';
         });
 }
 
@@ -1303,7 +1387,13 @@ function selectWordPressSite(index) {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            config.selected_wp_site = index;
+            config.selected_nextjs_site = index;
+            const sites = config.nextjs_sites || [];
+            if (sites[index] && sites[index].url) {
+                const base = sites[index].url.replace(/\/+$/, '');
+                const currentFile = document.getElementById('sitemap-filename')?.value?.trim() || 'sitemap.xml';
+                config.sitemap_url = `${base}/${currentFile.replace(/^\/+/, '')}`;
+            }
 
             return fetch('/api/config', {
                 method: 'POST',
@@ -1313,7 +1403,6 @@ function selectWordPressSite(index) {
         })
         .then(res => res.json())
         .then(data => {
-            // Update dropdown selection
             const siteSelect = document.getElementById('wp-site-select');
             if (siteSelect) {
                 siteSelect.value = index;
@@ -1321,13 +1410,12 @@ function selectWordPressSite(index) {
                     siteSelect._syncCustomSelect();
                 }
             }
-            // Re-render to show the selected site
             renderWordPressSites();
-            showAlert('WordPress site selected successfully!', 'success');
+            showAlert('Active Next.js site updated!', 'success');
         })
         .catch(err => {
-            console.error('Failed to select WordPress site:', err);
-            showAlert('Failed to select WordPress site', 'danger');
+            console.error('Failed to select Next.js site:', err);
+            showAlert('Failed to select Next.js site', 'danger');
         });
 }
 
@@ -1335,17 +1423,20 @@ function editWordPressSite(index) {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            const wpSites = config.wp_sites || [];
-            if (index >= 0 && index < wpSites.length) {
-                const site = wpSites[index];
+            const sites = config.nextjs_sites || [];
+            if (index >= 0 && index < sites.length) {
+                const site = sites[index];
                 isEditingWpSite = true;
                 currentEditWpSiteIndex = index;
 
-                document.getElementById('wp-modal-title').textContent = 'Edit WordPress Site';
+                document.getElementById('wp-modal-title').textContent = 'Edit Next.js Site';
                 document.getElementById('wp-modal-site-name').value = site.name || '';
                 document.getElementById('wp-modal-url').value = site.url || '';
-                document.getElementById('wp-modal-user').value = site.user || '';
-                document.getElementById('wp-modal-password').value = site.app_password || '';
+                const userEl = document.getElementById('wp-modal-user');
+                if (userEl) userEl.value = '';
+                document.getElementById('wp-modal-password').value = site.api_key || '';
+                const testRes = document.getElementById('nextjs-site-test-result');
+                if (testRes) testRes.classList.add('hidden');
                 resetWpPasswordVisibility();
 
                 document.getElementById('wordpressSiteModal').classList.remove('hidden');
@@ -1355,7 +1446,7 @@ function editWordPressSite(index) {
             }
         })
         .catch(err => {
-            showAlert('Failed to load WordPress site data', 'danger');
+            showAlert('Failed to load Next.js site data', 'danger');
         });
 }
 
@@ -1363,27 +1454,23 @@ function deleteWordPressSite(index) {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            const wpSites = config.wp_sites || [];
+            const sites = config.nextjs_sites || [];
 
-            if (wpSites.length <= 1) {
-                showAlert('Cannot delete the last WordPress site', 'warning');
+            if (sites.length <= 1) {
+                showAlert('Cannot delete the last site', 'warning');
                 return;
             }
 
-            if (index >= 0 && index < wpSites.length) {
+            if (index >= 0 && index < sites.length) {
                 currentDeleteWpSiteIndex = index;
-                const site = wpSites[index];
+                const site = sites[index];
                 const siteName = site.name || `Site ${index + 1}`;
                 const siteUrl = site.url || '';
 
                 const displayEl = document.getElementById('delete-wp-site-display');
-                if (displayEl) {
-                    displayEl.textContent = siteName;
-                }
+                if (displayEl) displayEl.textContent = siteName;
                 const urlEl = document.getElementById('delete-wp-site-url');
-                if (urlEl) {
-                    urlEl.textContent = siteUrl;
-                }
+                if (urlEl) urlEl.textContent = siteUrl;
 
                 const modal = document.getElementById('deleteWpSiteModal');
                 if (modal) {
@@ -1425,26 +1512,25 @@ function confirmDeleteWpSite(siteIndex) {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            const wpSites = config.wp_sites || [];
+            const sites = config.nextjs_sites || [];
 
-            if (wpSites.length <= 1) {
-                showAlert('Cannot delete the last WordPress site', 'warning');
+            if (sites.length <= 1) {
+                showAlert('Cannot delete the last site', 'warning');
                 closeDeleteWpSiteModal();
                 return;
             }
 
-            if (targetIndex >= 0 && targetIndex < wpSites.length) {
-                wpSites.splice(targetIndex, 1);
-                config.wp_sites = wpSites;
+            if (targetIndex >= 0 && targetIndex < sites.length) {
+                sites.splice(targetIndex, 1);
+                config.nextjs_sites = sites;
 
-                // Adjust selected site index if needed
-                let curSelected = typeof config.selected_wp_site === 'number' ? config.selected_wp_site : 0;
-                if (wpSites.length === 0) {
-                    config.selected_wp_site = 0;
-                } else if (curSelected >= wpSites.length) {
-                    config.selected_wp_site = wpSites.length - 1;
+                let curSelected = typeof config.selected_nextjs_site === 'number' ? config.selected_nextjs_site : 0;
+                if (sites.length === 0) {
+                    config.selected_nextjs_site = 0;
+                } else if (curSelected >= sites.length) {
+                    config.selected_nextjs_site = sites.length - 1;
                 } else if (curSelected === targetIndex) {
-                    config.selected_wp_site = Math.max(0, Math.min(targetIndex, wpSites.length - 1));
+                    config.selected_nextjs_site = Math.max(0, Math.min(targetIndex, sites.length - 1));
                 }
 
                 return fetch('/api/config', {
@@ -1461,13 +1547,13 @@ function confirmDeleteWpSite(siteIndex) {
             return res.json();
         })
         .then(data => {
-            showAlert('WordPress site deleted successfully!', 'success');
+            showAlert('Next.js site deleted successfully!', 'success');
             closeDeleteWpSiteModal();
             renderWordPressSites();
         })
         .catch(err => {
             console.error('Delete error:', err);
-            showAlert('Failed to delete WordPress site', 'danger');
+            showAlert('Failed to delete Next.js site', 'danger');
             closeDeleteWpSiteModal();
         })
         .finally(() => {
@@ -1480,7 +1566,7 @@ function confirmDeleteWpSite(siteIndex) {
 let currentEditTagIndex = -1;
 let currentDeleteTagIndex = -1;
 
-// WordPress Site Management
+// Next.js Site Management
 let currentEditWpSiteIndex = -1;
 let currentDeleteWpSiteIndex = -1;
 let isEditingWpSite = false;
@@ -1497,7 +1583,7 @@ function toggleWpPasswordVisibility() {
 
     if (eyeIcon) eyeIcon.classList.toggle('hidden', isPassword);
     if (eyeOffIcon) eyeOffIcon.classList.toggle('hidden', !isPassword);
-    if (btn) btn.title = isPassword ? 'Hide password' : 'Show password';
+    if (btn) btn.title = isPassword ? 'Hide API key' : 'Show API key';
 }
 
 function resetWpPasswordVisibility() {
@@ -1508,18 +1594,21 @@ function resetWpPasswordVisibility() {
     if (pwdInput) pwdInput.type = 'password';
     if (eyeIcon) eyeIcon.classList.remove('hidden');
     if (eyeOffIcon) eyeOffIcon.classList.add('hidden');
-    if (btn) btn.title = 'Show password';
+    if (btn) btn.title = 'Show API key';
 }
 
 function openWordPressModal() {
     isEditingWpSite = false;
     currentEditWpSiteIndex = -1;
 
-    document.getElementById('wp-modal-title').textContent = 'Add WordPress Site';
+    document.getElementById('wp-modal-title').textContent = 'Add Next.js Site';
     document.getElementById('wp-modal-site-name').value = '';
-    document.getElementById('wp-modal-url').value = '';
-    document.getElementById('wp-modal-user').value = '';
+    document.getElementById('wp-modal-url').value = 'https://burrpick.com';
+    const userEl = document.getElementById('wp-modal-user');
+    if (userEl) userEl.value = '';
     document.getElementById('wp-modal-password').value = '';
+    const testRes = document.getElementById('nextjs-site-test-result');
+    if (testRes) testRes.classList.add('hidden');
     resetWpPasswordVisibility();
 
     document.getElementById('wordpressSiteModal').classList.remove('hidden');
@@ -1537,9 +1626,8 @@ function closeWordPressModal() {
 
 function saveWordPressSite() {
     const siteName = document.getElementById('wp-modal-site-name').value.trim();
-    const siteUrl = document.getElementById('wp-modal-url').value.trim();
-    const siteUser = document.getElementById('wp-modal-user').value.trim();
-    const sitePassword = document.getElementById('wp-modal-password').value.trim();
+    const siteUrl = document.getElementById('wp-modal-url').value.trim().replace(/\/+$/, '');
+    const apiKey = document.getElementById('wp-modal-password').value.trim();
 
     if (!siteName || !siteUrl) {
         showAlert('Site name and URL are required', 'warning');
@@ -1549,37 +1637,41 @@ function saveWordPressSite() {
     fetch('/api/config')
         .then(res => res.json())
         .then(config => {
-            const wpSites = config.wp_sites || [];
+            const sites = config.nextjs_sites || [];
 
             if (isEditingWpSite && currentEditWpSiteIndex >= 0) {
-                // Check if new name conflicts with other sites
-                if (wpSites.some((site, index) => index !== currentEditWpSiteIndex && site.name === siteName)) {
+                if (sites.some((site, index) => index !== currentEditWpSiteIndex && site.name === siteName)) {
                     showAlert('A site with this name already exists', 'warning');
                     return;
                 }
 
-                wpSites[currentEditWpSiteIndex] = {
+                sites[currentEditWpSiteIndex] = {
                     name: siteName,
                     url: siteUrl,
-                    user: siteUser,
-                    app_password: sitePassword
+                    api_key: apiKey
                 };
             } else {
-                // Check if name already exists
-                if (wpSites.some(site => site.name === siteName)) {
+                if (sites.some(site => site.name === siteName)) {
                     showAlert('A site with this name already exists', 'warning');
                     return;
                 }
 
-                wpSites.push({
+                sites.push({
                     name: siteName,
                     url: siteUrl,
-                    user: siteUser,
-                    app_password: sitePassword
+                    api_key: apiKey
                 });
             }
 
-            config.wp_sites = wpSites;
+            config.nextjs_sites = sites;
+            if (typeof config.selected_nextjs_site !== 'number') {
+                config.selected_nextjs_site = 0;
+            }
+            // Keep sitemap URL synced if active site updated
+            const activeSite = sites[config.selected_nextjs_site] || sites[0];
+            if (activeSite && activeSite.url && !config.sitemap_url) {
+                config.sitemap_url = activeSite.url.replace(/\/+$/, '') + '/sitemap.xml';
+            }
 
             return fetch('/api/config', {
                 method: 'POST',
@@ -1587,14 +1679,15 @@ function saveWordPressSite() {
                 body: JSON.stringify(config)
             });
         })
-        .then(res => res.json())
+        .then(res => res ? res.json() : null)
         .then(data => {
-            showAlert(isEditingWpSite ? 'WordPress site updated successfully!' : 'WordPress site added successfully!', 'success');
+            if (!data) return;
+            showAlert(isEditingWpSite ? 'Next.js site updated successfully!' : 'Next.js site added successfully!', 'success');
             closeWordPressModal();
             renderWordPressSites();
         })
         .catch(err => {
-            showAlert('Failed to save WordPress site', 'danger');
+            showAlert('Failed to save Next.js site', 'danger');
         });
 }
 function loadPartnerTags(config) {

@@ -14,7 +14,8 @@ import shutil
 from urllib.parse import unquote, quote
 from pathlib import Path
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.service import Service as ChromeService
+from selenium.webdriver.firefox.service import Service as FirefoxService
 from selenium.webdriver.common.by import By
 import requests
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +31,7 @@ g_headers = {
 }
 
 # Determine the bundle directory for packaged applications
-bundle_dir = getattr(sys, 'frozen', False) and sys._MEIPASS or os.path.dirname(os.path.abspath(__file__))
+bundle_dir = (getattr(sys, '_MEIPASS', None) if getattr(sys, 'frozen', False) else None) or os.path.dirname(os.path.abspath(__file__))
 
 
 def my_print(msg, quiet=False):
@@ -267,7 +268,7 @@ def bing_get_image_url_using_api(keywords, max_number=10000, face_only=False,
 
 def crawl_image_urls(keywords, engine="Google", max_number=10000,
                      face_only=False, safe_mode=False, proxy=None, 
-                     proxy_type="http", quiet=False, browser="chrome_headless", 
+                     proxy_type=None, quiet=False, browser="chrome_headless", 
                      image_type=None, color=None):
     """
     Scrape image urls from search engines
@@ -338,7 +339,7 @@ def crawl_image_urls(keywords, engine="Google", max_number=10000,
                     firefox_options.add_argument("-headless")
                 if proxy and proxy_type:
                     firefox_options.add_argument(f"--proxy-server={proxy_type}://{proxy}")
-                service = Service(executable_path=firefox_path)
+                service = FirefoxService(executable_path=firefox_path) if firefox_path else FirefoxService()
                 driver = webdriver.Firefox(service=service, options=firefox_options)
             else:
                 chrome_path = shutil.which("chromedriver")
@@ -347,7 +348,7 @@ def crawl_image_urls(keywords, engine="Google", max_number=10000,
                     chrome_options.add_argument("headless")
                 if proxy and proxy_type:
                     chrome_options.add_argument(f"--proxy-server={proxy_type}://{proxy}")
-                service = Service(executable_path=chrome_path)
+                service = ChromeService(executable_path=chrome_path) if chrome_path else ChromeService()
                 driver = webdriver.Chrome(service=service, options=chrome_options)
                 
             if not driver:

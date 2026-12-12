@@ -1,5 +1,7 @@
 from pathlib import Path
 import urllib.request
+import urllib.error
+import urllib.parse
 import urllib
 import posixpath
 import re

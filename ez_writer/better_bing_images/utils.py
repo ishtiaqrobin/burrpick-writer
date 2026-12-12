@@ -51,10 +51,10 @@ class AppConfig(object):
         if self.safe_mode:
             str_paras += ' -S '
 
-        if self.proxy_type == "http":
-            str_paras += ' -ph "' + self.proxy + '"'
-        elif self.proxy_type == "socks5":
-            str_paras += ' -ps "' + self.proxy + '"'
+        if self.proxy_type == "http" and self.proxy:
+            str_paras += ' -ph "' + str(self.proxy) + '"'
+        elif self.proxy_type == "socks5" and self.proxy:
+            str_paras += ' -ps "' + str(self.proxy) + '"'
 
         str_paras += ' "' + self.keywords + '"'
 
@@ -69,7 +69,7 @@ def gen_keywords_list_from_file(filepath):
     with open(filepath, "r", encoding="utf-8") as f:
         return f.readlines()
 
-def resolve_dependencies(driver=str):
+def resolve_dependencies(driver: str = ""):
     if "chrome" in driver:
         print("Checking Google Chrome and chromedriver ...")
         driver_path = chromedriver_autoinstaller.install()
